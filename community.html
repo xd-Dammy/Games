@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Community | XD-GameHub</title><meta name="description" content="Community on XD-GameHub."><link rel="icon" href="assets/icon-32.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/hub.css"></head>
+<body><header class="hub-header"><a class="brand" href="index.html">XD-Game<b>Hub</b></a><nav><a href="index.html">Home</a><a href="community.html">Community</a><a href="account.html">Account</a></nav></header>
+<main><section class="band"><h2>Community</h2><div id="write" hidden><textarea class="f" id="t" maxlength="300" rows="3" aria-label="Your message"></textarea><button class="cta" id="send">Post</button></div><p id="join" hidden><a href="account.html">Log in to post</a></p><div id="list"></div><p id="msg" role="status"></p></section></main>
+<script>
+const $=i=>document.getElementById(i),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},acct=get('lagosrush-acct');
+async function api(url,data){const r=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(acct?acct.token:'')},body:data&&JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Not available right now');return j}
+async function act(d){try{await api('api/comments',d);$('msg').textContent=d.action==='report'?'Reported to the moderators.':'';if(d.action==='post')$('t').value='';load()}catch(e){$('msg').textContent=e.message}}
+function el(tag,text,to){const e=document.createElement(tag);e.textContent=text;to.append(e);return e}
+async function load(){try{const j=await api('api/comments');$('write').hidden=!j.user;$('join').hidden=!!j.user;$('list').textContent='';if(!j.posts.length)el('p','No posts yet.',$('list'));
+j.posts.forEach(p=>{const d=el('article','',$('list'));d.className='post';el('b',p.name+(p.admin?' (announcement)':''),d);el('p',p.text,d);if(!j.user)return;if(j.admin||p.name===j.user)el('button','Delete',d).onclick=()=>act({action:'delete',id:p.id});if(p.name!==j.user)el('button',p.reported?'Reported':'Report',d).onclick=()=>act({action:'report',id:p.id})})}catch(e){$('msg').textContent=e.message}}
+$('send').onclick=()=>act({action:'post',text:$('t').value});load();
+</script></body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your account | XD-GameHub</title><meta name="description" content="Your account on XD-GameHub."><link rel="icon" href="assets/icon-32.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/hub.css"></head>
+<body><header class="hub-header"><a class="brand" href="index.html">XD-Game<b>Hub</b></a><nav><a href="index.html">Home</a><a href="community.html">Community</a><a href="account.html">Account</a></nav></header>
+<main><section class="band"><h2>Your account</h2><div id="out"><p>One login for XD-GameHub and Lagos Rush.</p><input class="f" id="e" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input class="f" id="p" type="password" placeholder="Password, 6 or more characters" autocomplete="current-password" aria-label="Password"><button class="cta" data-a="signInWithPassword">Log in</button><button class="cta" data-a="signUp">Create account</button><button class="cta" id="reset">Forgot password</button></div>
+<div id="more"><p>Or continue with</p><button class="cta" id="google">Google / Gmail</button><input class="f" id="ph" type="tel" placeholder="Phone, e.g. +2348012345678" autocomplete="tel" aria-label="Phone number"><button class="cta" id="sms">Send code</button><div id="cap"></div><div id="codebox" hidden><input class="f" id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="SMS code"><button class="cta" id="verify">Verify code</button></div></div>
+<div id="pick" hidden><p>Choose your username. Played Lagos Rush with an account before? Enter that username and its old password.</p><input class="f" id="n" placeholder="Username" maxlength="16" aria-label="Username"><input class="f" id="o" type="password" placeholder="Old password (existing players only)" aria-label="Old password"><button class="cta" id="save">Continue</button></div>
+<div id="in" hidden><p>Signed in as <b id="who"></b></p><p id="best"></p><button class="cta" id="bye">Log out</button></div><p id="msg" role="status"></p></section></main>
+<script>
+const $=i=>document.getElementById(i),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},acct=get('lagosrush-acct');
+async function api(url,data){const r=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(acct?acct.token:'')},body:data&&JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Not available right now');return j}
+if(acct){$('out').hidden=true;$('more').hidden=true;$('in').hidden=false;$('who').textContent=acct.name;$('best').textContent='Lagos Rush best on this device: '+(get('lagosrush-best')||0)}
+let idToken;const say=m=>$('msg').textContent=m;
+async function fb(method,body){const {key}=await api('api/account');if(!key)throw Error('Login is not set up yet');
+const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+method+'?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();
+if(!r.ok)throw Error({EMAIL_EXISTS:'That email already has an account. Log in instead.',INVALID_LOGIN_CREDENTIALS:'Wrong email or password'}[j.error.message]||'Firebase: '+j.error.message);return j}
+async function enter(extra){const j=await api('api/account',{action:'firebase',idToken,...extra});if(j.needName){$('out').hidden=true;$('more').hidden=true;$('pick').hidden=false;say('');return}
+localStorage.setItem('lagosrush-acct',JSON.stringify({name:j.name,token:j.token}));localStorage.setItem('lagosrush-pid','u:'+j.name.toLowerCase());localStorage.setItem('lagosrush-name',j.name);localStorage.setItem('lagosrush-sync','{"at":0,"dirty":0}');location.reload()}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{try{idToken=(await fb(b.dataset.a,{email:$('e').value.trim(),password:$('p').value,returnSecureToken:true})).idToken;await enter()}catch(e){say(e.message)}});
+$('save').onclick=()=>enter({name:$('n').value,oldPassword:$('o').value}).catch(e=>say(e.message));
+$('reset').onclick=()=>fb('sendOobCode',{requestType:'PASSWORD_RESET',email:$('e').value.trim()}).then(()=>say('Check your email for a reset link.')).catch(e=>say(e.message));
+// Google and phone use the Firebase SDK; it is loaded early so the Google popup opens straight from the tap
+const CDN='https://www.gstatic.com/firebasejs/13.5.1/';let F,auth,verifier,sent;
+const ready=Promise.all([import(CDN+'firebase-app.js'),import(CDN+'firebase-auth.js')]).then(([a,m])=>{F=m;auth=m.getAuth(a.initializeApp({apiKey:'AIzaSyCfK1kjbnJ-wVC0CF9YP9PuaXjBTvfByE4',authDomain:'xdgamehub.firebaseapp.com',projectId:'xdgamehub',appId:'1:405269466875:web:99a29ef2fd56b9ae506a5e'}))});ready.catch(()=>{});
+const done=async c=>{idToken=await c.user.getIdToken();await enter()},fail=e=>say(e.code?'Could not sign in ('+e.code+')':e.message);
+$('google').onclick=()=>{if(!F)return say('Still loading. Tap again in a moment.');F.signInWithPopup(auth,new F.GoogleAuthProvider()).then(done).catch(fail)};
+$('sms').onclick=async()=>{try{await ready;const n=$('ph').value.replace(/[\s-]/g,'');if(!/^\+\d{8,15}$/.test(n))return say('Start with + and your country code, like +234.');
+verifier=verifier||new F.RecaptchaVerifier(auth,'cap',{size:'invisible'});sent=await F.signInWithPhoneNumber(auth,n,verifier);$('codebox').hidden=false;say('Code sent.')}catch(e){if(verifier){verifier.clear();verifier=null}fail(e)}};
+$('verify').onclick=()=>sent.confirm($('code').value.trim()).then(done).catch(fail);
+$('bye').onclick$('bye').onclick=async()=>{const s=get('lagosrush-sync');if(s&&s.dirty){$('msg').textContent='Open Lagos Rush once so your latest progress saves, then log out.';return}await api('api/account',{action:'logout'}).catch(()=>{});['lagosrush-acct','lagosrush-pid','lagosrush-sync'].forEach(k=>localStorage.removeItem(k));location.reload()};
+</script></body></html>

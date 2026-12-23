@@ -1,0 +1,184 @@
+{
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/js/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/css/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/games/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/games/snake",
+      "destination": "/games/snake/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/riddles",
+      "destination": "/games/riddles/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/hangman",
+      "destination": "/games/hangman/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/breakout",
+      "destination": "/games/breakout/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/minesweeper",
+      "destination": "/games/minesweeper/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/checkers",
+      "destination": "/games/checkers/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/flap",
+      "destination": "/games/flap/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/rps",
+      "destination": "/games/rps/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/lagos-rush",
+      "destination": "/games/lagosrush/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/mathrush",
+      "destination": "/games/mathrush/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/lightsout",
+      "destination": "/games/lightsout/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/whack",
+      "destination": "/games/whack/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/sudoku",
+      "destination": "/games/sudoku/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/chess",
+      "destination": "/games/chess/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/blocks",
+      "destination": "/games/blocks/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/connect4",
+      "destination": "/games/connect4/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/2048",
+      "destination": "/games/2048/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/simon",
+      "destination": "/games/simon/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/reflex",
+      "destination": "/games/reflex/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/sliding",
+      "destination": "/games/sliding/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/wordguess",
+      "destination": "/games/wordguess/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/memory",
+      "destination": "/games/memory/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/tictactoe",
+      "destination": "/games/tictactoe/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/games/pong",
+      "destination": "/games/pong/index.html",
+      "permanent": false
+    }
+  ]
+}
