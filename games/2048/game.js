@@ -272,6 +272,7 @@ wrap.addEventListener('touchend', (e) => {
 startBtn.addEventListener('click', newGame);
 newGameBtn.addEventListener('click', newGame);
 window.addEventListener('resize', () => renderTiles());
+window.addEventListener('xd-fit', () => renderTiles());
 
 loadBest();
 newGame();
