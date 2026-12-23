@@ -10,7 +10,7 @@ const $=i=>document.getElementById(i),get=k=>{try{return JSON.parse(localStorage
 async function api(url,data){const r=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(acct?acct.token:'')},body:data&&JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Not available right now');return j}
 if(acct){$('out').hidden=true;$('more').hidden=true;$('in').hidden=false;$('who').textContent=acct.name;$('best').textContent='Lagos Rush best on this device: '+(get('lagosrush-best')||0)}
 let idToken;const say=m=>$('msg').textContent=m;
-async function fb(method,body){const {key}=await api('api/account');if(!key)throw Error('Login is not set up yet');
+async function fb(method,body){const key='AIzaSyCfK1kjbnJ-wVC0CF9YP9PuaXjBTvfByE4';
 const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+method+'?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();
 if(!r.ok)throw Error({EMAIL_EXISTS:'That email already has an account. Log in instead.',INVALID_LOGIN_CREDENTIALS:'Wrong email or password'}[j.error.message]||'Firebase: '+j.error.message);return j}
 async function enter(extra){const j=await api('api/account',{action:'firebase',idToken,...extra});if(j.needName){$('out').hidden=true;$('more').hidden=true;$('pick').hidden=false;say('');return}
