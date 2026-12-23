@@ -8,3 +8,4 @@
 .ch-promo button { width: 56px; height: 56px; font-size: 34px; border-radius: 10px; border: 1px solid var(--cyan); background: var(--bg-raised); color: var(--text); cursor: pointer; }
 
 /* board frame, wood squares, pieces: see css/boardkit.css */
+.ch-board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: min(96vw, 440px); aspect-ratio: 1 / 1; }
