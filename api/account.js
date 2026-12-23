@@ -10,13 +10,13 @@ const newToken = async name => { const t = crypto.randomBytes(24).toString('hex'
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method === 'GET') return res.status(200).json({ key: process.env.FIREBASE_API_KEY || null });   // a Firebase web key is public
+  if (req.method === 'GET') return res.status(200).json({ key: process.env.FIREBASE_API_KEY || 'AIzaSyCfK1kjbnJ-wVC0CF9YP9PuaXjBTvfByE4' });   // a Firebase web key is public
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!configured()) return res.status(503).json({ error: 'accounts not available' });
   const b = body(req), act = String(b.action || '');
   try {
     if (act === 'firebase') {                       // Firebase proves who the player is; we keep our own username and session
-      const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + process.env.FIREBASE_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: String(b.idToken || '') }) });
+      const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + (process.env.FIREBASE_API_KEY || 'AIzaSyCfK1kjbnJ-wVC0CF9YP9PuaXjBTvfByE4'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: String(b.idToken || '') }) });
       const uid = r.ok && (((await r.json()).users || [])[0] || {}).localId;
       if (!uid) return res.status(401).json({ error: 'Please log in again' });
       let name = await redis('GET', 'lr:fb:' + uid);
