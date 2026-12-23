@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020617">
+<title>XD-GameHub: Free online browser games</title>
+<meta name="description" content="Play 24 free browser games on XD-GameHub: puzzles, arcade, strategy and a 3D run through Lagos.">
+<link rel="canonical" href="https://xdarcade-one.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:title" content="XD-GameHub"><meta property="og:description" content="Play 24 free browser games on XD-GameHub: puzzles, arcade, strategy and a 3D run through Lagos."><meta property="og:url" content="https://xdarcade-one.vercel.app/"><meta property="og:image" content="https://xdarcade-one.vercel.app/assets/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "XD-GameHub", "url": "https://xdarcade-one.vercel.app/"}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/hub.css">
+</head>
+<body>
+
+<div class="scanline-overlay" aria-hidden="true"></div>
+
+<header class="hub-header">
+<a class="brand" href="index.html"><img src="assets/icon-192.png" alt="" width="40" height="40">XD-Game<b>Hub</b></a>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="#games">Games</a><a href="#community">Community</a><a href="scores/index.html">Leaderboards</a><a href="#about">About</a><a href="account.html">Log in / Sign up</a></nav>
+<div class="header-status" id="connectionStatus"><span class="status-dot"></span><span class="status-text">Online</span></div>
+</header>
+<main>
+<section class="top"><div><h1>Play more.<br><b>Connect more.</b></h1>
+<p>One destination for games, gamers and entertainment. Find your next challenge, beat your best score and have fun.</p>
+<a class="cta" href="#games">Explore games</a>
+<button type="button" class="hero-btn" id="howBtn">How to play</button><button type="button" class="hero-btn" id="newsBtn">What’s new<span class="news-dot" id="newsDot" hidden></span></button></div>
+<img src="assets/hero.jpg" alt="Gamer wearing XD headphones and holding a controller" width="524" height="486"></section>
+<section id="games"><h2>Games</h2>
+<input type="search" id="q" placeholder="Search games" aria-label="Search games"><div class="chips"><button type="button" data-f="All" aria-pressed="true">All</button><button type="button" data-f="Arcade" aria-pressed="false">Arcade</button><button type="button" data-f="Puzzle" aria-pressed="false">Puzzle</button><button type="button" data-f="Action" aria-pressed="false">Action</button><button type="button" data-f="Strategy" aria-pressed="false">Strategy</button><button type="button" data-f="3D" aria-pressed="false">3D</button></div>
+<div class="cabinet-grid"><a href="games/lagosrush/index.html" class="cabinet cabinet-featured" data-cat="3D|Action" data-game="lagosrush">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">3D · Action</span>
+        <span class="marquee-name">Lagos Rush</span>
+      </div>
+      <div class="cabinet-screen cabinet-screen-photo" style="background-image:url('assets/lagosrush-preview.jpg')">
+        <span class="new-ribbon">NEW · 3D</span>
+      </div>
+      <div class="cabinet-footer">Dodge danfos · collect naira · unlock outfits</div>
+    <span class="play">Play now</span></a><a href="games/sudoku/index.html" class="cabinet" data-cat="Puzzle" data-game="sudoku">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Sudoku</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="sudoku-preview">
+          <span>5</span><span></span><span>3</span><span></span>
+          <span></span><span>7</span><span></span><span>1</span>
+          <span>9</span><span></span><span>4</span><span></span>
+          <span></span><span>2</span><span></span><span>8</span>
+        </div>
+      </div>
+      <div class="cabinet-footer">3 difficulties</div>
+    <span class="play">Play now</span></a><a href="games/minesweeper/index.html" class="cabinet" data-cat="Puzzle" data-game="minesweeper">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Minesweeper</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="mine-preview">
+          <span class="o">1</span><span class="o">1</span><span></span><span></span>
+          <span class="o">1</span><span class="f">🚩</span><span></span><span class="o">2</span>
+          <span class="o"></span><span></span><span class="o">1</span><span></span>
+          <span class="o"></span><span class="o">1</span><span></span><span></span>
+        </div>
+      </div>
+      <div class="cabinet-footer">3 sizes · flag the mines</div>
+    <span class="play">Play now</span></a><a href="games/wordguess/index.html" class="cabinet" data-cat="Puzzle" data-game="wordguess">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Word Guess</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="word-preview">
+          <span class="g">C</span><span class="y">R</span><span>A</span><span>N</span><span class="g">E</span>
+          <span class="g">C</span><span class="g">L</span><span class="g">O</span><span class="g">U</span><span class="g">D</span>
+        </div>
+      </div>
+      <div class="cabinet-footer">6 tries · 5 letters</div>
+    <span class="play">Play now</span></a><a href="games/sliding/index.html" class="cabinet" data-cat="Puzzle" data-game="sliding">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Sliding Puzzle</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="slide-preview">
+          <span>1</span><span>2</span><span>3</span>
+          <span>4</span><span></span><span>6</span>
+          <span>7</span><span>5</span><span>8</span>
+        </div>
+      </div>
+      <div class="cabinet-footer">3×3, 4×4, 5×5</div>
+    <span class="play">Play now</span></a><a href="games/lightsout/index.html" class="cabinet" data-cat="Puzzle" data-game="lightsout">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Lights Out</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="lights-preview">
+          <span class="on"></span><span></span><span class="on"></span>
+          <span></span><span class="on"></span><span></span>
+          <span class="on"></span><span></span><span class="on"></span>
+        </div>
+      </div>
+      <div class="cabinet-footer">Endless levels</div>
+    <span class="play">Play now</span></a><a href="games/memory/index.html" class="cabinet" data-cat="Puzzle" data-game="memory">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Memory Match</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="memory-preview">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="cabinet-footer">Beat the clock</div>
+    <span class="play">Play now</span></a><a href="games/2048/index.html" class="cabinet" data-cat="Puzzle" data-game="2048">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">2048</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="tile-preview">
+          <span class="t2">2</span><span class="t4">4</span>
+          <span class="t8">8</span><span class="t16">16</span>
+        </div>
+      </div>
+      <div class="cabinet-footer">Merge to win</div>
+    <span class="play">Play now</span></a><a href="games/hangman/index.html" class="cabinet" data-cat="Puzzle" data-game="hangman">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Hangman</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="hang-preview"><span>H</span><span>A</span><span class="u"></span><span>G</span></div>
+      </div>
+      <div class="cabinet-footer">Guess the word</div>
+    <span class="play">Play now</span></a><a href="games/mathrush/index.html" class="cabinet" data-cat="Puzzle" data-game="mathrush">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Math Rush</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="math-preview">7 × 8<br><b>= 56</b></div>
+      </div>
+      <div class="cabinet-footer">30 seconds · 3 levels</div>
+    <span class="play">Play now</span></a><a href="games/riddles/index.html" class="cabinet" data-cat="Puzzle" data-game="riddles">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Puzzle</span>
+        <span class="marquee-name">Riddles &amp; Tricks</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="riddle-preview">?</div>
+      </div>
+      <div class="cabinet-footer">Riddles · trick questions</div>
+    <span class="play">Play now</span></a><a href="games/snake/index.html" class="cabinet" data-cat="Arcade" data-game="snake">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Arcade</span>
+        <span class="marquee-name">Snake</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="snake-preview" aria-hidden="true"></div>
+      </div>
+      <div class="cabinet-footer">High score chase</div>
+    <span class="play">Play now</span></a><a href="games/simon/index.html" class="cabinet" data-cat="Arcade" data-game="simon">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Arcade</span>
+        <span class="marquee-name">Simon</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="simon-preview"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="cabinet-footer">Repeat the pattern</div>
+    <span class="play">Play now</span></a><a href="games/whack/index.html" class="cabinet" data-cat="Arcade" data-game="whack">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Arcade</span>
+        <span class="marquee-name">Whack-a-Mole</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="whack-preview"><span></span><span class="up"></span><span></span></div>
+      </div>
+      <div class="cabinet-footer">30 seconds · beat your best</div>
+    <span class="play">Play now</span></a><a href="games/tictactoe/index.html" class="cabinet" data-cat="Strategy" data-game="tictactoe">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Strategy</span>
+        <span class="marquee-name">Tic-Tac-Toe</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="ttt-preview">
+          <span>X</span><span></span><span>O</span>
+          <span></span><span>X</span><span></span>
+          <span>O</span><span></span><span>X</span>
+        </div>
+      </div>
+      <div class="cabinet-footer">2 players · vs CPU</div>
+    <span class="play">Play now</span></a><a href="games/connect4/index.html" class="cabinet" data-cat="Strategy" data-game="connect4">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Strategy</span>
+        <span class="marquee-name">Connect Four</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="c4-preview">
+          <span></span><span></span><span></span><span></span>
+          <span></span><span class="a"></span><span class="b"></span><span></span>
+          <span class="a"></span><span class="b"></span><span class="a"></span><span class="b"></span>
+        </div>
+      </div>
+      <div class="cabinet-footer">2 players · vs CPU</div>
+    <span class="play">Play now</span></a><a href="games/flap/index.html" class="cabinet" data-cat="Action" data-game="flap">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Action</span>
+        <span class="marquee-name">Flap</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="flap-preview"><i class="pp t"></i><i class="pp b"></i><i class="bird"></i></div>
+      </div>
+      <div class="cabinet-footer">Tap to fly</div>
+    <span class="play">Play now</span></a><a href="games/breakout/index.html" class="cabinet" data-cat="Action" data-game="breakout">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Action</span>
+        <span class="marquee-name">Breakout</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="bo-preview"><div class="bricks"><span></span><span></span><span></span><span></span><span></span><span></span></div><i class="ball"></i><i class="pad"></i></div>
+      </div>
+      <div class="cabinet-footer">Smash the bricks</div>
+    <span class="play">Play now</span></a><a href="games/blocks/index.html" class="cabinet" data-cat="Arcade" data-game="blocks">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Arcade</span>
+        <span class="marquee-name">Blocks</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="bl-preview"><span class="a"></span><span class="a"></span><span class="a"></span><span></span><span></span><span class="b"></span><span class="c"></span><span class="c"></span><span class="b"></span><span class="b"></span><span class="c"></span><span class="d"></span></div>
+      </div>
+      <div class="cabinet-footer">Stack and clear lines</div>
+    <span class="play">Play now</span></a><a href="games/rps/index.html" class="cabinet" data-cat="Arcade" data-game="rps">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Arcade</span>
+        <span class="marquee-name">Rock Paper Scissors</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="rps-preview">🪨 📄 ✂️</div>
+      </div>
+      <div class="cabinet-footer">Beat the CPU</div>
+    <span class="play">Play now</span></a><a href="games/reflex/index.html" class="cabinet" data-cat="Arcade" data-game="reflex">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Arcade</span>
+        <span class="marquee-name">Reflex</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="rx-preview"><span></span></div>
+      </div>
+      <div class="cabinet-footer">How fast are you?</div>
+    <span class="play">Play now</span></a><a href="games/pong/index.html" class="cabinet" data-cat="Action" data-game="pong">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Action</span>
+        <span class="marquee-name">Pong</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="pong-preview"><i class="p t"></i><i class="ball"></i><i class="p b"></i></div>
+      </div>
+      <div class="cabinet-footer">First to 7</div>
+    <span class="play">Play now</span></a><a href="games/checkers/index.html" class="cabinet" data-cat="Strategy" data-game="checkers">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Strategy</span>
+        <span class="marquee-name">Checkers</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="ck-preview"><span></span><span class="r"></span><span></span><span class="b"></span><span class="r"></span><span></span><span class="b"></span><span></span><span></span></div>
+      </div>
+      <div class="cabinet-footer">2 players · vs CPU</div>
+    <span class="play">Play now</span></a><a href="games/chess/index.html" class="cabinet" data-cat="Strategy" data-game="chess">
+      <div class="cabinet-marquee">
+        <span class="marquee-label">Strategy</span>
+        <span class="marquee-name">Chess</span>
+      </div>
+      <div class="cabinet-screen">
+        <div class="chess-preview">♞</div>
+      </div>
+      <div class="cabinet-footer">Full rules · vs CPU</div>
+    <span class="play">Play now</span></a></div><p id="none" hidden>No games match. Try another name or choose All.</p></section>
+<section class="band"><h2>Leaderboards</h2><p>See your best scores on this device. Lagos Rush also has its own ranking inside the game.</p><ol id="top"></ol><a class="cta" href="scores/index.html">View scores</a></section>
+<section class="band" id="community"><h2>Find your game. Find your people.</h2><p>Share scores and talk games with other players.</p><a class="cta" href="community.html">Join the community</a></section>
+<section class="band" id="about"><h2>About</h2><p>XD-GameHub is a collection of browser games you can install and play on phone or desktop.</p></section>
+</main>
+<footer class="hub-footer"><p>Play. Connect. Enjoy.</p><button id="installBtn" class="install-btn" hidden>Install XD-GameHub</button><p>© 2026 XD-GameHub</p></footer>
+<script src="js/hub.js"></script>
+<script src="js/howto.js" data-button="0"></script>
+<script src="js/update.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
