@@ -5,3 +5,4 @@
 .ck-sq.dest::after { content: ''; width: 28%; height: 28%; border-radius: 50%; position: absolute; }
 .ck-piece { border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ffe27a; }
 /* board frame, wood squares, pieces: see css/boardkit.css */
+.ck-board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: min(94vw, 420px); aspect-ratio: 1 / 1; }
