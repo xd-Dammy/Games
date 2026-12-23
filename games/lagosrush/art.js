@@ -17,12 +17,18 @@ function person(x, y, z, o = {}) {
     return;
   }
   const s = o.s || 1, sh = o.shirt || SHIRTS[0], pa = o.pants || PANTS[0], sk = o.skin || SKINS[0], hr = o.hair || [22, 18, 18];
-  box(g, x - 0.11 * s, y, z, 0.17 * s, 0.5 * s, 0.2 * s, pa); box(g, x + 0.11 * s, y, z, 0.17 * s, 0.5 * s, 0.2 * s, pa);
+  const w = o.walk != null ? Math.sin(o.walk) : 0, sw = w * 0.22 * s, bob = o.walk != null ? Math.abs(w) * 0.05 * s : 0;      // stride and a little up-and-down bounce
+  const legA = () => box(g, x - 0.11 * s, y + Math.max(0, w) * 0.07 * s, z + sw, 0.17 * s, 0.5 * s, 0.2 * s, pa), legB = () => box(g, x + 0.11 * s, y + Math.max(0, -w) * 0.07 * s, z - sw, 0.17 * s, 0.5 * s, 0.2 * s, pa);
+  if (sw > 0) { legA(); legB(); } else { legB(); legA(); }                                                                  // the leg further away is drawn first
   const ay = o.armsUp ? 0.62 : 0.0;
-  box(g, x - 0.3 * s, y + (0.5 + ay) * s, z, 0.12 * s, 0.5 * s, 0.14 * s, sk); box(g, x + 0.3 * s, y + (0.5 + ay) * s, z, 0.12 * s, 0.5 * s, 0.14 * s, sk);
-  box(g, x, y + 0.5 * s, z, 0.46 * s, 0.56 * s, 0.24 * s, sh);
-  box(g, x, y + 1.06 * s, z, 0.14 * s, 0.07 * s, 0.14 * s, sk);
-  box(g, x, y + 1.12 * s, z, 0.27 * s, 0.28 * s, 0.26 * s, hr);
+  box(g, x - 0.3 * s, y + (0.5 + ay) * s + bob, z - sw * 0.9, 0.12 * s, 0.5 * s, 0.14 * s, sk); box(g, x + 0.3 * s, y + (0.5 + ay) * s + bob, z + sw * 0.9, 0.12 * s, 0.5 * s, 0.14 * s, sk);
+  box(g, x, y + 0.5 * s + bob, z, 0.46 * s, 0.56 * s, 0.24 * s, sh);
+  box(g, x, y + 1.06 * s + bob, z, 0.14 * s, 0.07 * s, 0.14 * s, sk);
+  if (o.front) {                                                                                                            // walking towards you: a face
+    const h = box(g, x, y + 1.12 * s + bob, z - 0.02, 0.27 * s, 0.28 * s, 0.26 * s, sk);
+    if (h) { onRect(g, h, 0.2, 0.38, 0.36, 0.56, [250, 250, 250]); onRect(g, h, 0.64, 0.38, 0.8, 0.56, [250, 250, 250]); onRect(g, h, 0.26, 0.4, 0.34, 0.56, [24, 18, 18]); onRect(g, h, 0.66, 0.4, 0.74, 0.56, [24, 18, 18]); onRect(g, h, 0.34, 0.72, 0.66, 0.8, [92, 36, 32]); }
+    box(g, x, y + 1.36 * s + bob, z, 0.29 * s, 0.1 * s, 0.28 * s, hr);
+  } else box(g, x, y + 1.12 * s + bob, z, 0.27 * s, 0.28 * s, 0.26 * s, hr);
 }
 
 // ---------------------------------------------------------------- THE RUNNER
@@ -61,6 +67,7 @@ function drawPlayer() {
     if (r && hood) { onRect(g, r, 0.3, 0.7, 0.7, 0.95, o.trim); textOnRect(g, r, 'LAGOS', 0.5, 0.42, 0.14, o.trim); }
     if (r && o.style === 'police') { onRect(g, r, 0, 0.62, 1, 0.7, [20, 20, 28]); onRect(g, r, 0.06, 0.08, 0.94, 0.5, [30, 52, 108]); textOnRect(g, r, 'POLICE', 0.5, 0.3, 0.2, [245, 245, 245]); onRect(g, r, 0.42, 0.72, 0.58, 0.86, o.trim); }
     if (r && o.style === 'yahoo') { onRect(g, r, 0.62, 0, 0.7, 1, [40, 40, 46]); textOnRect(g, r, '$$$', 0.36, 0.5, 0.3, o.trim); }
+    if (r && o.style === 'tee') teeTorso(r, o, false);
   }
   // head: from behind you mostly see hair; hoodie shows a hood
   box(g, x, y0 + 1.54, z + 0.04, 0.17, 0.08, 0.17, o.skin);
@@ -72,7 +79,7 @@ function drawPlayer() {
     box(g, x - 0.2, y0 + 1.46, z + 0.12, 0.06, 0.22, 0.06, o.trim); box(g, x + 0.2, y0 + 1.46, z + 0.12, 0.06, 0.22, 0.06, o.trim);                                                       // gold chain
     box(g, x - 0.62, y0 + 0.5, z - 0.05, 0.26, 0.34, 0.4, [40, 40, 46]);                                                                                                                   // laptop bag
   }
-  else { box(g, x, y0 + 1.6, z + 0.02, 0.48, 0.46, 0.46, o.hair); if (o.style === 'jersey') box(g, x, y0 + 1.72, z - 0.01, 0.5, 0.07, 0.49, o.trim); if (robe) box(g, x, y0 + 1.97, z, 0.5, 0.2, 0.5, o.trim); }
+  else { box(g, x, y0 + 1.6, z + 0.02, 0.48, 0.46, 0.46, o.hair); if (o.style === 'jersey') box(g, x, y0 + 1.72, z - 0.01, 0.5, 0.07, 0.49, o.trim); if (robe) box(g, x, y0 + 1.97, z, 0.5, 0.2, 0.5, o.trim); if (o.style === 'tee') teeHat(o, x, y0 + 1.88, z, false); }
 }
 
 
@@ -106,21 +113,22 @@ function drawSlidePose(o, x, z, a) {
     if (o.style === 'police') topBand(x, ty + th, tw, tz, td, 0, 1, 0.78, 0.9, [20, 20, 28]);        // belt
     if (o.style === 'jersey') topBand(x, ty + th, tw, tz, td, 0, 1, 0.08, 0.16, o.trim);
   }
-  if (r && e < 0.5) { if (o.style === 'jersey') onRect(g, r, 0, 0, 1, 0.1, o.trim); if (hood) onRect(g, r, 0.3, 0.7, 0.7, 0.95, o.trim); }
+  if (e > 0.3 && o.style === 'tee') { if (o.vest) topBand(x, ty + th, tw, tz, td, 0.04, 0.96, 0, 1, o.vest); if (o.camo) for (let q = 0; q < 4; q++) topBand(x, ty + th, tw, tz, td, 0.1 + (q % 2) * 0.4, 0.3 + (q % 2) * 0.4, q * 0.22, q * 0.22 + 0.12, [46, 66, 38]); }
+  if (r && e < 0.5) { if (o.style === 'tee') teeTorso(r, o, false); if (o.style === 'jersey') onRect(g, r, 0, 0, 1, 0.1, o.trim); if (hood) onRect(g, r, 0.3, 0.7, 0.7, 0.95, o.trim); }
   // head (nearest the camera). Hair on top, with the skin of the neck behind it
   const hy = yp + L(1.6, 0.12), hz = z + L(0.02, -0.5);
   box(g, x, hy - 0.06, hz + L(0.02, 0.38), 0.17, 0.08, 0.17, o.skin);
   if (hood) box(g, x, yp + L(1.5, 0.1), hz - 0.02, 0.66, L(0.64, 0.5), 0.52, o.shirt);
   else if (o.style === 'police') { box(g, x, hy, hz, 0.48, 0.46, 0.46, o.hair); box(g, x, hy + L(0.24, 0.36), hz, 0.56, 0.2, 0.54, [26, 26, 36]); }
   else if (o.style === 'yahoo') { box(g, x, hy, hz, 0.48, 0.46, 0.46, o.hair); box(g, x, hy + L(0.2, 0.34), hz, 0.54, 0.16, 0.5, [210, 40, 50]); }
-  else { box(g, x, hy, hz, 0.48, 0.46, 0.46, o.hair); if (o.style === 'jersey') box(g, x, hy + L(0.12, 0.3), hz, 0.5, 0.07, 0.49, o.trim); if (robe) box(g, x, hy + L(0.37, 0.4), hz, 0.5, 0.2, 0.5, o.trim); }
+  else { box(g, x, hy, hz, 0.48, 0.46, 0.46, o.hair); if (o.style === 'jersey') box(g, x, hy + L(0.12, 0.3), hz, 0.5, 0.07, 0.49, o.trim); if (robe) box(g, x, hy + L(0.37, 0.4), hz, 0.5, 0.2, 0.5, o.trim); if (o.style === 'tee') teeHat(o, x, hy + L(0.3, 0.4), hz, false); }
 }
 
 // ---------------------------------------------------------------- CHARACTER PREVIEW: the same runner seen from the FRONT (used on the dashboard)
-function drawFrontFigure(o, t) {
-  const bob = Math.sin(t * 3) * 0.025, sk = o.skin, sh = o.shirt, tr = o.trim, pa = o.pants, hr = o.hair, robe = o.style === 'agbada', hood = o.style === 'hoodie', cop = o.style === 'police', yah = o.style === 'yahoo';
+function drawFrontFigure(o, t, pose = 'wave') {
+  const bob = pose === 'run' ? Math.abs(Math.sin(t * 11)) * 0.12 : Math.sin(t * 3) * 0.025, sk = o.skin, sh = o.shirt, tr = o.trim, pa = o.pants, hr = o.hair, robe = o.style === 'agbada', hood = o.style === 'hoodie', cop = o.style === 'police', yah = o.style === 'yahoo';
   const shoe = cop ? [28, 28, 34] : [245, 245, 245], y0 = bob;
-  { const k = V.F / 6.2; g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(SX(0, 6.2), SY(0, 6.2), k * 0.8, k * 0.2, 0, 0, 7); g.fill(); }
+  { const dzS = Math.max(V.near, 0.1 - V.camZ), k = V.F / dzS; g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(SX(0, dzS), SY(0, dzS), k * 0.8, k * 0.2, 0, 0, 7); g.fill(); }
   // legs + shoes
   box(g, -0.2, 0, 0.1, 0.3, 0.8 + y0, 0.36, pa); box(g, 0.2, 0, 0.1, 0.3, 0.8 + y0, 0.36, pa);
   box(g, -0.2, 0, -0.18, 0.34, 0.17, 0.52, shoe); box(g, 0.2, 0, -0.18, 0.34, 0.17, 0.52, shoe); box(g, -0.2, 0, -0.18, 0.35, 0.05, 0.53, tr); box(g, 0.2, 0, -0.18, 0.35, 0.05, 0.53, tr);
@@ -137,12 +145,17 @@ function drawFrontFigure(o, t) {
     if (r && o.style === 'ankara') { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if ((a + b) % 2 === 0) onRect(g, r, a / 3, b / 3, (a + 1) / 3, (b + 1) / 3, tr); onRect(g, r, 0.4, 0, 0.6, 0.2, sk); onRect(g, r, 0.47, 0.2, 0.53, 1, [250, 235, 150]); }
     if (r && hood) { onRect(g, r, 0.2, 0.62, 0.8, 0.95, shade(sh, 0.8)); onRect(g, r, 0.38, 0.06, 0.42, 0.45, [240, 240, 240]); onRect(g, r, 0.58, 0.06, 0.62, 0.45, [240, 240, 240]); textOnRect(g, r, 'LAGOS', 0.5, 0.78, 0.13, tr); }
     if (r && cop) { onRect(g, r, 0.38, 0, 0.62, 0.12, sk); onRect(g, r, 0.46, 0.1, 0.54, 0.62, [20, 20, 28]); onRect(g, r, 0.1, 0.3, 0.3, 0.46, tr); onRect(g, r, 0.66, 0.34, 0.9, 0.44, [245, 245, 245]); onRect(g, r, 0, 0.82, 1, 0.94, [20, 20, 26]); onRect(g, r, 0.44, 0.84, 0.56, 0.92, tr); }
+    if (r && o.style === 'tee') teeTorso(r, o, true);
     if (r && yah) { onRect(g, r, 0, 0, 0.4, 1, shade(sh, 0.8)); onRect(g, r, 0.6, 0, 1, 1, shade(sh, 0.8)); onRect(g, r, 0.4, 0, 0.6, 1, [30, 30, 38]); textOnRect(g, r, '$$$', 0.5, 0.55, 0.22, tr); onRect(g, r, 0.36, 0.04, 0.64, 0.12, sk); }
   }
   // arms: left hangs, right waves hello
   const ax = robe ? 0.66 : 0.56;
   box(g, -ax, y0 + 0.74, -0.04, 0.2, 0.46, 0.26, sk); box(g, -ax, y0 + 1.06, -0.04, 0.23, 0.3, 0.29, sh);
-  { const hx = ax + 0.06 + 0.07 * Math.sin(t * 7); box(g, ax + 0.02, y0 + 1.12, -0.04, 0.23, 0.36, 0.29, sh); box(g, hx, y0 + 1.44, -0.04, 0.2, 0.5, 0.26, sk); }   // right arm raised, hand waving
+  const up = pose === 'wave' || pose === 'shock' || pose === 'point';
+  if (up) { const hx = ax + 0.06 + (pose === 'wave' ? 0.07 * Math.sin(t * 7) : 0); box(g, ax + 0.02, y0 + 1.12, -0.04, 0.23, 0.36, 0.29, sh); box(g, hx, y0 + 1.44, -0.04, 0.2, 0.5, 0.26, sk); }   // right arm raised, hand waving
+  else if (pose === 'radio') { box(g, ax - 0.12, y0 + 1.0, -0.06, 0.23, 0.34, 0.29, sh); box(g, 0.3, y0 + 1.3, -0.1, 0.2, 0.3, 0.24, sk); box(g, 0.2, y0 + 1.52, -0.14, 0.12, 0.26, 0.1, [30, 30, 36]); box(g, 0.2, y0 + 1.76, -0.14, 0.03, 0.2, 0.03, [60, 60, 66]); }   // radio at the mouth
+  else { box(g, ax, y0 + 0.74, -0.04, 0.2, 0.46, 0.26, sk); box(g, ax, y0 + 1.06, -0.04, 0.23, 0.3, 0.29, sh); }
+  if (pose === 'shock') { box(g, -ax, y0 + 1.12, -0.04, 0.23, 0.36, 0.29, sh); box(g, -ax - 0.04, y0 + 1.44, -0.04, 0.2, 0.5, 0.26, sk); }
   if (cop) { box(g, -0.5, y0 + 1.5, -0.02, 0.28, 0.08, 0.34, tr); box(g, 0.5, y0 + 1.5, -0.02, 0.28, 0.08, 0.34, tr); }   // shoulder epaulettes
   if (yah) { box(g, -0.17, y0 + 1.36, -0.22, 0.05, 0.2, 0.04, [255, 210, 60]); box(g, 0.17, y0 + 1.36, -0.22, 0.05, 0.2, 0.04, [255, 210, 60]); box(g, 0, y0 + 1.24, -0.23, 0.16, 0.14, 0.05, [255, 210, 60]); }   // gold chain + pendant
   // head with a face
@@ -162,6 +175,7 @@ function drawFrontFigure(o, t) {
   else if (yah) { box(g, 0, y0 + 2.02, 0.0, 0.56, 0.16, 0.5, [210, 40, 50]); box(g, 0, y0 + 2.0, -0.3, 0.46, 0.05, 0.26, [170, 28, 40]); }
   else if (robe) box(g, 0, y0 + 2.08, 0.0, 0.52, 0.22, 0.5, tr);
   else if (o.style === 'jersey') box(g, 0, y0 + 1.98, -0.01, 0.55, 0.06, 0.51, tr);
+  else if (o.style === 'tee') teeHat(o, 0, y0 + 1.96, 0, true);
 }
 
 // ---------------------------------------------------------------- VEHICLES SEEN FROM THE SIDE (cross traffic and buses turning into a side street)
@@ -211,6 +225,203 @@ function junctionScene(i, side, items) {
   }
 }
 
+// ---------------------------------------------------------------- "tee" characters (Chidi, Tunde, Nurse Ada, Sgt. Amina) and hats
+function teeTorso(r, o, front) {
+  if (o.camo) for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) if ((a * 3 + b * 5) % 3 === 0) onRect(g, r, a / 4, b / 3, (a + 0.7) / 4, (b + 0.6) / 3, [46, 66, 38]);
+  if (o.vest) { onRect(g, r, 0.02, 0, 0.98, 1, o.vest); onRect(g, r, 0.02, 0.58, 0.98, 0.66, [225, 225, 230]); onRect(g, r, 0.46, 0, 0.54, 1, shade(o.vest, 0.85)); }
+  if (front) onRect(g, r, 0.38, 0, 0.62, 0.13, o.skin);                                                             // collar
+  if (o.back) textOnRect(g, r, o.back, 0.5, front ? 0.34 : 0.3, front ? 0.17 : 0.2, o.back === '+' ? [220, 40, 50] : o.camo ? [235, 235, 235] : o.vest ? [40, 40, 48] : o.trim);
+}
+function teeHat(o, x, y, z, front) {                                                                               // y = just above the hair
+  const h = o.hat; if (!h || h === 'none') return;
+  if (h === 'corpcap') { box(g, x, y, z, 0.56, 0.18, 0.52, [196, 176, 124]); box(g, x, y - 0.02, z - 0.3, 0.34, 0.05, 0.14, [150, 130, 86]); if (front) onRect(g, box(g, x, y + 0.02, z - 0.27, 0.2, 0.12, 0.02, [40, 140, 70]), 0, 0, 1, 1, [40, 140, 70]); }
+  else if (h === 'flatcap') { box(g, x, y, z, 0.62, 0.14, 0.56, [40, 40, 48]); box(g, x, y - 0.02, z - 0.3, 0.3, 0.05, 0.12, [30, 30, 36]); }
+  else if (h === 'nurse') { const r = box(g, x, y, z, 0.5, 0.2, 0.44, [250, 250, 250]); if (r) { onRect(g, r, 0.43, 0.15, 0.57, 0.85, [220, 40, 50]); onRect(g, r, 0.25, 0.43, 0.75, 0.57, [220, 40, 50]); } }
+  else if (h === 'beret') box(g, x + 0.02, y, z - 0.02, 0.6, 0.12, 0.54, [150, 50, 50]);
+  else if (h === 'headband') box(g, x, y - 0.08, z, 0.5, 0.07, 0.5, o.trim);
+}
+const BACK_HATS = { police: 'cap', yahoo: 'redcap', lastma: 'cap' };
+function backSpec(L, run, ex) {                                                                                       // a body spec for figure() (back view) from any look
+  const st = L.style, cop = st === 'police';
+  return Object.assign({ shirt: L.shirt, pants: L.pants, skin: L.skin, hair: L.hair, run, camo: L.camo,
+    hat: L.hat || BACK_HATS[st], back: L.back || (cop ? 'POLICE' : st === 'yahoo' ? '$$$' : st === 'jersey' ? '10' : undefined), backCol: st === 'yahoo' ? [255, 210, 60] : (L.back === '+' ? [220, 40, 50] : undefined),
+    belt: cop, baton: cop && L.back !== 'LASTMA', chain: st === 'yahoo', bag: st === 'yahoo', vest: L.vest, trim: L.trim }, ex || {});
+}
+function withShift(x, z, fn) { const cx = V.camX, cz = V.camZ; V.camX = cx - x; V.camZ = cz - z; try { fn(); } finally { V.camX = cx; V.camZ = cz; } }   // draw something built around the origin at (x, z) instead
+
+// ---------------------------------------------------------------- ONCOMING VEHICLES (front view) + ROAD HAZARDS
+function headGlow(ox, dz, k) {                                                                // soft glow from the headlights
+  if (dz < V.near || dz > 120) return; const s = V.F / dz, a = clamp(1 - dz / 120, 0, 1) * 0.5 * k;
+  g.fillStyle = `rgba(255,248,200,${a})`; for (const dx of [-0.7, 0.7]) { g.beginPath(); g.arc(SX(ox + dx, dz), SY(0.78, dz), s * 0.55, 0, 7); g.fill(); }
+}
+function drawOncoming(o) {
+  if (o.type === 'danfo') drawDanfoFront(o); else if (o.type === 'truck') drawTruckFront(o); else if (o.type === 'keke') drawKekeFront(o); else drawOkadaFront(o);
+  headGlow(o.x, o.z - V.camZ, o.type === 'okada' || o.type === 'keke' ? 0.3 : 1);
+}
+function drawDanfoFront(o) {
+  const bz = o.z, ox = o.x, x0 = ox - o.w / 2, x1 = ox + o.w / 2;
+  const r = box(g, ox, 0.35, bz, o.w, 2.45, o.d, [247, 198, 28], { top: 1.12 });
+  box(g, ox, 2.8, bz + 0.5, 1.8, 0.09, 4.2, [40, 40, 46]);
+  if (o.seed > 0.3) box(g, ox - 0.35, 2.89, bz + 1.0, 0.9, 0.6, 1.1, [205, 170, 115]); if (o.seed > 0.6) box(g, ox + 0.4, 2.89, bz + 2.4, 0.8, 0.9, 1.0, [165, 70, 55]);
+  box(g, ox, 0.1, bz + 0.15, o.w - 0.1, 0.4, o.d - 0.3, [30, 30, 36]);
+  for (const [px, vis] of [[x0, V.camX < x0], [x1, V.camX > x1]]) if (vis) {
+    sideBand(g, px, 0.95, 1.38, bz, bz + o.d, [25, 25, 30]); sideBand(g, px, 1.62, 2.5, bz + 0.5, bz + o.d - 0.4, [85, 125, 160]);
+    for (let q = 0; q < 6; q++) sideBand(g, px, 1.62, 2.5, bz + 0.5 + q * 0.75 + 0.7, bz + 0.5 + q * 0.75 + 0.75, [235, 185, 20]);
+  }
+  if (r) {
+    onRect(g, r, 0.07, 0.07, 0.93, 0.42, [70, 108, 140]); onRect(g, r, 0.48, 0.07, 0.52, 0.42, [235, 185, 20]);              // windscreen
+    onRect(g, r, 0.6, 0.2, 0.78, 0.42, [225, 225, 230]); onRect(g, r, 0.64, 0.12, 0.74, 0.26, SKINS[Math.floor(o.seed * 10) % 5]); // driver
+    onRect(g, r, 0, 0.5, 1, 0.6, [25, 25, 30]); textOnRect(g, r, o.slogan, 0.5, 0.55, 0.075, [255, 255, 255]);
+    onRect(g, r, 0.3, 0.68, 0.7, 0.87, [40, 40, 46]); onRect(g, r, 0.3, 0.74, 0.7, 0.76, [95, 95, 104]); onRect(g, r, 0.3, 0.8, 0.7, 0.82, [95, 95, 104]);   // grille
+    onRect(g, r, 0.05, 0.66, 0.24, 0.82, [255, 248, 200]); onRect(g, r, 0.76, 0.66, 0.95, 0.82, [255, 248, 200]);               // headlights
+    onRect(g, r, 0.4, 0.89, 0.6, 0.96, [245, 245, 240]); textOnRect(g, r, 'LAGOS', 0.5, 0.925, 0.05, [20, 20, 25]);
+    onRect(g, r, 0.02, 0.95, 0.98, 1, [35, 35, 40]);
+  }
+}
+function drawTruckFront(o) {
+  const bz = o.z, ox = o.x;
+  const cg = box(g, ox, 0.45, bz + 2.2, o.w, o.h - 0.45, o.d - 2.4, [200, 84, 60]);                                    // cargo box behind the cab
+  for (let q = 0; q < 3; q++) box(g, ox - 0.8 + q * 0.8, o.h, bz + 3 + (q % 2) * 0.9, 0.72, 0.62, 1.0, [225, 205, 160]);
+  box(g, ox, 0.2, bz + 2.2, o.w - 0.1, 0.35, o.d - 2.4, [35, 35, 40]);
+  const r = box(g, ox, 0.3, bz, o.w - 0.2, 2.2, 2.2, [50, 100, 170]);                                                 // cab, nearest the camera
+  if (r) {
+    onRect(g, r, 0.08, 0.08, 0.92, 0.46, [70, 108, 140]); onRect(g, r, 0.5, 0.08, 0.54, 0.46, [40, 70, 110]); onRect(g, r, 0.6, 0.2, 0.8, 0.46, [210, 210, 215]);
+    onRect(g, r, 0.3, 0.6, 0.7, 0.85, [30, 30, 36]); onRect(g, r, 0.3, 0.68, 0.7, 0.71, [100, 100, 108]); onRect(g, r, 0.3, 0.76, 0.7, 0.79, [100, 100, 108]);
+    onRect(g, r, 0.04, 0.6, 0.24, 0.8, [255, 248, 200]); onRect(g, r, 0.76, 0.6, 0.96, 0.8, [255, 248, 200]);
+    onRect(g, r, 0.4, 0.87, 0.6, 0.95, [245, 245, 240]); onRect(g, r, 0, 0.95, 1, 1, [35, 35, 40]);
+  }
+}
+function drawOkadaFront(o) {
+  const bz = o.z, ox = o.x, riderCol = [[235, 120, 30], [40, 110, 190], [70, 160, 90]][Math.floor(o.seed * 3)];
+  box(g, ox, 0, bz + 1.4, 0.22, 0.62, 0.55, [25, 25, 28]);
+  box(g, ox, 0.42, bz + 0.6, 0.42, 0.3, 1.0, [190, 40, 40]);
+  box(g, ox - 0.3, 0.45, bz + 0.5, 0.15, 0.4, 0.5, PANTS[0]); box(g, ox + 0.3, 0.45, bz + 0.5, 0.15, 0.4, 0.5, PANTS[0]);
+  const t = box(g, ox, 0.62, bz + 0.7, 0.52, 0.6, 0.3, riderCol); if (t) { onRect(g, t, 0.42, 0, 0.58, 1, [235, 235, 235]); }
+  const h = box(g, ox, 1.2, bz + 0.72, 0.3, 0.3, 0.3, SKINS[1]);
+  if (h) { onRect(g, h, 0.18, 0.35, 0.38, 0.55, [250, 250, 250]); onRect(g, h, 0.62, 0.35, 0.82, 0.55, [250, 250, 250]); onRect(g, h, 0.25, 0.38, 0.35, 0.55, [20, 15, 15]); onRect(g, h, 0.65, 0.38, 0.75, 0.55, [20, 15, 15]); onRect(g, h, 0.35, 0.75, 0.65, 0.82, [90, 36, 32]); }
+  box(g, ox, 1.42, bz + 0.72, 0.36, 0.16, 0.36, [250, 215, 30]);
+  box(g, ox - 0.33, 0.92, bz + 0.4, 0.11, 0.1, 0.5, SKINS[1]); box(g, ox + 0.33, 0.92, bz + 0.4, 0.11, 0.1, 0.5, SKINS[1]);
+  box(g, ox, 0.95, bz + 0.3, 0.8, 0.07, 0.07, [190, 190, 196]);
+  box(g, ox, 0.55, bz + 0.2, 0.06, 0.45, 0.06, [190, 190, 196]); box(g, ox, 0.72, bz + 0.12, 0.22, 0.22, 0.1, [255, 248, 200]);
+  box(g, ox, 0, bz, 0.22, 0.62, 0.6, [25, 25, 28]);
+}
+function ellipsePoly(x, z, rx, rz, col, y, n = 12) {
+  const pts = []; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, zz = Math.max(z + Math.sin(a) * rz - V.camZ, V.near); pts.push([x + Math.cos(a) * rx, y, zz]); }
+  poly(g, pts, col, z - V.camZ);
+}
+function drawPothole(o) {
+  const cz = o.z + o.d / 2; if (cz - V.camZ < V.near) return;
+  const sd = o.seed, rx = o.w / 2, rz = o.d / 2, n = 14, N = V.near;
+  const blob = (k, sx, sz, ox, oz) => { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, w = 1 + 0.2 * Math.sin(a * 3 + sd * 9) + 0.1 * Math.sin(a * 5 + sd * 20); pts.push([o.x + ox + Math.cos(a) * rx * sx * w, 0.02 + k, Math.max(cz + oz + Math.sin(a) * rz * sz * w - V.camZ, N)]); } return pts; };
+  const dzc = cz - V.camZ;
+  poly(g, blob(0, 1.55, 1.4, 0, 0), [80, 76, 78], dzc);                                              // crumbling, patched asphalt around it
+  for (let c = 0; c < 6; c++) {                                                                       // cracks running out of the hole
+    const a = sd * 6 + c * 1.05, r0 = 1.0, r1 = 1.5 + (c % 3) * 0.35, ca = Math.cos(a), sa = Math.sin(a), px = -sa * 0.05, pz = ca * 0.05;
+    const q = (r, k) => [o.x + ca * rx * r + px * k, 0.03, Math.max(cz + sa * rz * r + pz * k - V.camZ, N)];
+    poly(g, [q(r0, -1), q(r1, -0.4), q(r1, 0.4), q(r0, 1)], [40, 38, 44], dzc);
+  }
+  poly(g, blob(0.004, 1.15, 1.12, 0, 0), [104, 98, 96], dzc);                                         // broken, lighter lip
+  poly(g, blob(0.008, 0.98, 0.98, 0, 0), [66, 62, 66], dzc);                                          // the far wall of the hole, catching the light
+  poly(g, blob(0.012, 0.82, 0.76, 0, -rz * 0.2), [11, 9, 13], dzc);                                   // the deep, dark pit
+  if (sd > 0.55) poly(g, blob(0.016, 0.5, 0.4, 0.05, -rz * 0.22), [46, 66, 92], dzc);                  // rain water in the bottom
+  for (let k = 0; k < 8; k++) { const a = sd * 20 + k * 0.78, rr = 1.15 + (k % 3) * 0.12; box(g, o.x + Math.cos(a) * rx * rr, 0, cz + Math.sin(a) * rz * rr, 0.16, 0.07, 0.13, [124, 118, 110]); }   // loose gravel
+  if (sd < 0.4) {                                                                                      // a leafy branch stuck in it: the Lagos warning sign
+    const bx = o.x + rx * 0.6, bz = cz + rz * 0.9;
+    box(g, bx, 0, bz, 0.07, 1.0, 0.07, [96, 64, 42]); box(g, bx - 0.28, 0.65, bz - 0.2, 0.62, 0.45, 0.6, [48, 132, 66]); box(g, bx + 0.05, 0.95, bz, 0.6, 0.5, 0.6, [62, 154, 80]);
+  }
+}
+function drawPuddle(o) {
+  const cz = o.z + o.d / 2; if (cz - V.camZ < V.near) return;
+  ellipsePoly(o.x, cz, o.w / 2 + 0.2, o.d / 2 + 0.2, [70, 70, 78], 0.02);
+  ellipsePoly(o.x, cz, o.w / 2, o.d / 2, [78, 120, 160], 0.03);
+  const k = 0.5 + 0.5 * Math.sin(T * 3 + o.seed * 9); ellipsePoly(o.x + 0.3, cz - 0.3, o.w / 4 * (0.6 + k * 0.4), o.d / 5, [150, 185, 215], 0.04, 8);
+}
+
+// ---------------------------------------------------------------- PAVEMENT AND SIDE-STREET OBSTACLES
+function drawKekeFront(o) {                                                                    // a keke (tricycle taxi) coming at you
+  const ox = o.x, bz = o.z, col = o.seed > 0.5 ? [247, 198, 28] : [60, 160, 90];
+  box(g, ox, 1.82, bz + 0.2, 1.5, 0.1, 2.5, [30, 30, 36]);                                          // roof
+  const r = box(g, ox, 0.3, bz, o.w, 1.5, o.d, col);
+  box(g, ox, 0, bz + 0.05, 0.22, 0.5, 0.5, [25, 25, 28]);                                             // the one front wheel
+  if (r) {
+    onRect(g, r, 0.1, 0.1, 0.9, 0.46, [70, 108, 140]); onRect(g, r, 0.4, 0.16, 0.6, 0.4, SKINS[Math.floor(o.seed * 5)]);                // windscreen and the driver
+    onRect(g, r, 0.4, 0.56, 0.6, 0.7, [255, 248, 200]); onRect(g, r, 0.1, 0.76, 0.9, 0.84, [30, 30, 36]); onRect(g, r, 0.42, 0.88, 0.58, 0.95, [245, 245, 240]);
+  }
+}
+function drawCarRear(o) {                                                                       // a parked car, seen from behind
+  const ox = o.x, bz = o.z, cols = [[235, 235, 238], [60, 110, 190], [200, 60, 55], [70, 70, 78], [210, 170, 60]], c = cols[Math.floor(o.seed * cols.length)];
+  box(g, ox, 0.25, bz + 3.2, 1.9, 0.5, 0.2, [25, 25, 28]);
+  box(g, ox, 0.3, bz, 2.0, 0.85, 4.4, c); box(g, ox, 1.1, bz + 0.9, 1.7, 0.6, 2.4, shade(c, 0.9));
+  const r = box(g, ox, 0.3, bz, 2.0, 0.85, 0.2, c);
+  if (r) { onRect(g, r, 0.04, 0.2, 0.2, 0.5, [225, 40, 40]); onRect(g, r, 0.8, 0.2, 0.96, 0.5, [225, 40, 40]); onRect(g, r, 0.38, 0.45, 0.62, 0.72, [245, 245, 240]); textOnRect(g, r, 'LAGOS', 0.5, 0.58, 0.18, [20, 20, 25]); }
+  for (const wx of [-0.95, 0.95]) { box(g, ox + wx, 0, bz + 0.5, 0.22, 0.5, 0.6, [22, 22, 26]); box(g, ox + wx, 0, bz + 3.3, 0.22, 0.5, 0.6, [22, 22, 26]); }
+}
+function drawGoat(o) {
+  const ox = o.x + Math.sin(T * 1.3 + o.seed * 9) * 0.25, bz = o.z, hide = o.seed > 0.5 ? [235, 230, 220] : [150, 110, 80];
+  for (const lx of [-0.18, 0.18]) for (const lz of [0.15, 0.9]) box(g, ox + lx, 0, bz + lz, 0.1, 0.4, 0.1, [70, 55, 45]);
+  box(g, ox, 0.4, bz + 0.1, 0.5, 0.42, 0.95, hide);
+  const h = box(g, ox, 0.6, bz - 0.08, 0.26, 0.32, 0.3, hide); if (h) { onRect(g, h, 0.15, 0.3, 0.3, 0.45, [20, 16, 16]); onRect(g, h, 0.7, 0.3, 0.85, 0.45, [20, 16, 16]); }
+  box(g, ox - 0.1, 0.9, bz - 0.02, 0.05, 0.16, 0.05, [200, 190, 170]); box(g, ox + 0.1, 0.9, bz - 0.02, 0.05, 0.16, 0.05, [200, 190, 170]);
+}
+function drawWalker(o) {                                                                        // a person on the pavement, walking
+  if (o.z - V.camZ > 90) return;
+  person(o.x, 0, o.z + 0.25, { walk: T * 6.2 + o.seed * 9, front: o.vz < 0, shirt: SHIRTS[Math.floor(o.seed * 7)], pants: PANTS[Math.floor(o.seed * 4)], skin: SKINS[Math.floor(o.seed * 5)] });
+}
+function drawStallObs(o) {                                                                      // a hawker's table with goods and an umbrella
+  const x = o.x, z = o.z, col = STALL_COLS[Math.floor(o.seed * 5)];
+  box(g, x, 0, z, o.w, 0.9, o.d, [150, 100, 60]); box(g, x - 0.5, 0.9, z + 0.1, 0.4, 0.3, 0.5, [240, 120, 40]); box(g, x + 0.1, 0.9, z + 0.1, 0.45, 0.36, 0.5, [90, 170, 90]); box(g, x + 0.6, 0.9, z + 0.15, 0.3, 0.26, 0.45, [240, 200, 60]);
+  box(g, x - 0.85, 0, z + 0.05, 0.07, 2.4, 0.07, [90, 90, 96]); box(g, x + 0.85, 0, z + 0.05, 0.07, 2.4, 0.07, [90, 90, 96]); box(g, x, 2.4, z - 0.4, o.w + 0.8, 0.14, o.d + 0.9, col);
+}
+function drawPole(o) {                                                                          // an electric pole with a crossbar
+  box(g, o.x, 0, o.z, 0.34, 5.6, 0.34, [110, 96, 80]); box(g, o.x, 5.0, o.z - 0.1, 1.6, 0.14, 0.14, [90, 80, 70]); box(g, o.x - 0.5, 4.5, o.z - 0.08, 0.34, 0.3, 0.3, [70, 74, 82]);
+}
+function drawKiosk(o) {
+  const names = ['PURE WATER', 'RECHARGE CARDS', 'SUYA', 'POS 24/7'], r = box(g, o.x, 0, o.z, o.w, o.h, o.d, [60, 130, 200]);
+  box(g, o.x, o.h, o.z - 0.15, o.w + 0.4, 0.14, o.d + 0.3, [230, 80, 60]);
+  if (r) { onRect(g, r, 0.1, 0.1, 0.9, 0.34, [250, 245, 235]); textOnRect(g, r, names[Math.floor(o.seed * 4)], 0.5, 0.22, 0.16, [200, 50, 40]); onRect(g, r, 0.2, 0.45, 0.8, 0.85, [255, 214, 130]); }
+}
+function drawGutter(o) {                                                                        // an open drain with broken slabs
+  const cz = o.z + o.d / 2; if (cz - V.camZ < V.near) return; const a = Math.max(o.z - V.camZ, V.near), b = Math.max(o.z + o.d - V.camZ, V.near + 0.01), x0 = o.x - o.w / 2, x1 = o.x + o.w / 2, m = (a + b) / 2;
+  poly(g, [[x0 - 0.2, 0.02, a], [x1 + 0.2, 0.02, a], [x1 + 0.2, 0.02, b], [x0 - 0.2, 0.02, b]], [150, 146, 140], m);
+  poly(g, [[x0, 0.03, a + 0.1], [x1, 0.03, a + 0.1], [x1, 0.03, b - 0.1], [x0, 0.03, b - 0.1]], [10, 10, 12], m);
+  poly(g, [[x0 + 0.1, 0.04, a + 0.1], [x0 + 0.6, 0.04, a + 0.1], [x0 + 0.5, 0.04, a + 0.5], [x0 + 0.1, 0.04, a + 0.4]], [128, 124, 118], m);
+}
+const OBS_DRAW = { walker: drawWalker, stall: drawStallObs, pole: drawPole, kiosk: drawKiosk, gutter: drawGutter, car: drawCarRear, goat: drawGoat };
+
+// ---------------------------------------------------------------- THE MEDIAN between the two carriageways, and per-LGA scenery
+function medianScene(i, items) {
+  const z = i * SEG, lk = lgaAt(z).kind;
+  if (zoneAt(z + SEG / 2) === 'bridge') return;
+  if (i % 2 === 0) items.push({ z: z + 2, fn: () => {                                                                  // double-armed street lamp
+    if (z - V.camZ > 100 || (z - V.camZ < 9 && Math.abs(V.camX - 8) < 8)) return; box(g, 8, 0, z + 2, 0.2, 5.2, 0.2, [60, 60, 70]);
+    box(g, 6.6, 5.0, z + 1.85, 2.6, 0.14, 0.34, [60, 60, 70]); box(g, 9.4, 5.0, z + 1.85, 2.6, 0.14, 0.34, [60, 60, 70]);
+    box(g, 6.3, 4.9, z + 1.8, 0.7, 0.1, 0.5, [255, 244, 200]); box(g, 9.7, 4.9, z + 1.8, 0.7, 0.1, 0.5, [255, 244, 200]); } });
+  items.push({ z: z + 8, fn: () => {                                                                                    // hedges, flowers and a few palms
+    const dz = z - V.camZ; if (dz > 100 || (dz < 14 && Math.abs(V.camX - 8) < 8)) return;                       // keep the view clear while an okada carries you over the median
+    for (let k = 0; k < 3; k++) { const sz = z + 1 + k * 4.2, sx = 6.9 + rnd(i * 3 + k, 90) * 2.2; box(g, sx, 0, sz, 1.5, 0.5 + rnd(i + k, 91) * 0.3, 1.6, [46, 116, 62]); if (rnd(i + k, 92) < 0.4) box(g, sx, 1.0, sz + 0.2, 0.5, 0.25, 0.5, [240, 90, 120]); }
+    if (rnd(i, 93) < (lk === 'coast' ? 0.9 : 0.4)) { const px = 8.2; box(g, px, 0, z + 11, 0.4, 3.6, 0.4, [112, 82, 52]); box(g, px, 3.4, z + 9.6, 0.5, 0.3, 3.0, [38, 128, 66]); box(g, px - 1.5, 3.4, z + 10.8, 3.0, 0.3, 0.5, [38, 128, 66]); box(g, px, 3.65, z + 10.2, 0.5, 0.3, 2.0, [60, 160, 84]); }
+  } });
+}
+function containerStack(i, side, items, r) {                                                                           // Apapa / Amuwo-Odofin: shipping containers stacked up
+  const z = i * SEG, x = side * 10.4, cols = [[200, 60, 50], [50, 100, 180], [230, 170, 40], [60, 130, 90], [150, 150, 160], [170, 90, 50]];
+  items.push({ z: z + SEG / 2, fn: () => {
+    if (z - V.camZ > 100) return;
+    for (let q = 0; q < 3; q++) for (let lv = 0; lv < 2 + (r(44 + q) < 0.5 ? 1 : 0); lv++) {
+      const rr = box(g, x, lv * 2.6, z + 0.4 + q * 4.3, 2.6, 2.5, 4.0, cols[Math.floor(r(50 + q * 3 + lv) * cols.length)]);
+      if (rr) for (let k = 1; k < 8; k++) onRect(g, rr, k / 8 - 0.008, 0.06, k / 8 + 0.008, 0.94, [0, 0, 0, 0.0].slice(0, 3).map(() => 40));
+    }
+  } });
+}
+function sandSite(i, side, items, r) {                                                                                  // Ikorodu, Ojo, Alimosho: sand piles and an unfinished building
+  const z = i * SEG, x = side * 10.5;
+  items.push({ z: z + SEG / 2, fn: () => {
+    if (z - V.camZ > 100) return;
+    box(g, x, 0, z + 1, 3.6, 1.8, 3.4, [186, 150, 98]); box(g, x + side * 0.4, 1.8, z + 1.6, 2.2, 1.0, 2.0, [200, 164, 110]); box(g, x - side * 3.4, 0, z + 5.6, 2.6, 1.2, 2.6, [176, 140, 92]);
+    for (let q = 0; q < 3; q++) for (let c = 0; c < 2; c++) box(g, x + side * (2 + c * 3.6), 0, z + 8 + q * 2, 0.35, 3.2 + (q % 2), 0.35, [150, 150, 150]);
+    box(g, x + side * 3.8, 3.1, z + 8, 4.2, 0.25, 4.6, [140, 140, 140]);
+  } });
+}
+
 // ---------------------------------------------------------------- STORY ACTORS: officers, the Yahoo Boy, the police van
 const POLICE_SHIRT = [48, 78, 140], ARMY_SHIRT = [78, 104, 62];
 function figure(x, y, z, s) {                         // a generic running / standing person seen from behind
@@ -227,7 +438,8 @@ function figure(x, y, z, s) {                         // a generic running / sta
   const r = box(g, x, ty, z, 0.84, 0.74, 0.42, s.shirt);
   if (r) {
     if (s.camo) for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) if ((a * 3 + b * 5) % 3 === 0) onRect(g, r, a / 4, b / 3, (a + 0.7) / 4, (b + 0.6) / 3, [46, 66, 38]);
-    if (s.back) textOnRect(g, r, s.back, 0.5, 0.3, 0.2, s.backCol || [245, 245, 245]);
+    if (s.back) textOnRect(g, r, s.back, 0.5, 0.3, 0.2, s.backCol || (s.vest ? [40, 40, 48] : [245, 245, 245]));
+    if (s.vest) { onRect(g, r, 0.02, 0, 0.98, 1, s.vest); onRect(g, r, 0.02, 0.58, 0.98, 0.66, [225, 225, 230]); }
     if (s.belt) onRect(g, r, 0, 0.82, 1, 0.94, [20, 20, 26]);
   }
   box(g, x, ty + 0.74, z + 0.04, 0.17, 0.08, 0.17, s.skin);
@@ -236,20 +448,22 @@ function figure(x, y, z, s) {                         // a generic running / sta
   if (s.hat === 'cap') { box(g, x, ty + 1.02, z, 0.56, 0.2, 0.54, [26, 26, 36]); box(g, x, ty + 1.02, z - 0.28, 0.2, 0.12, 0.05, [240, 200, 60]); }
   if (s.hat === 'beret') box(g, x, ty + 1.04, z - 0.02, 0.56, 0.12, 0.52, [150, 40, 40]);
   if (s.hat === 'redcap') { box(g, x, ty + 1.0, z - 0.02, 0.54, 0.16, 0.5, [210, 40, 50]); box(g, x, ty + 0.92, z - 0.26, 0.2, 0.1, 0.06, [235, 235, 235]); }
+  if (s.hat === 'nurse' || s.hat === 'flatcap' || s.hat === 'corpcap' || s.hat === 'headband') teeHat({ hat: s.hat, trim: s.trim || [200, 200, 200] }, x, ty + 1.0, z, false);
   if (s.chain) { box(g, x - 0.2, ty + 0.68, z + 0.12, 0.06, 0.22, 0.06, [255, 210, 60]); box(g, x + 0.2, ty + 0.68, z + 0.12, 0.06, 0.22, 0.06, [255, 210, 60]); }
   if (s.bag) box(g, x - 0.62, ty - 0.2, z - 0.05, 0.26, 0.34, 0.4, [40, 40, 46]);
   if (s.baton) box(g, x + 0.7, ty - 0.1, z - 0.1, 0.07, 0.6, 0.07, [30, 30, 34]);
   if (s.phone) box(g, x + 0.33, ty + 0.82, z + 0.12, 0.06, 0.22, 0.05, [20, 20, 24]);
 }
-const officerSpec = (variant, run, extra) => Object.assign({ shirt: variant === 'army' ? ARMY_SHIRT : POLICE_SHIRT, pants: variant === 'army' ? [60, 82, 50] : [28, 28, 38], skin: SKINS[1], hair: [20, 16, 16], hat: variant === 'army' ? 'beret' : 'cap', back: variant === 'army' ? 'ARMY' : 'POLICE', camo: variant === 'army', belt: true, baton: variant !== 'army', run }, extra || {});
+const officerSpec = (variant, run, extra) => Object.assign({ shirt: variant === 'army' ? ARMY_SHIRT : variant === 'lastma' ? [240, 140, 30] : POLICE_SHIRT, pants: variant === 'army' ? [60, 82, 50] : variant === 'lastma' ? [40, 40, 52] : [28, 28, 38], skin: SKINS[1], hair: [20, 16, 16], hat: variant === 'army' ? 'beret' : 'cap', back: variant === 'army' ? 'ARMY' : variant === 'lastma' ? 'LASTMA' : 'POLICE', camo: variant === 'army', belt: true, baton: variant !== 'army', run }, extra || {});
 const suspectSpec = (run, look, extra) => Object.assign({ shirt: [[130, 50, 190], [235, 170, 40], [40, 160, 150], [210, 60, 90]][look % 4], pants: [30, 30, 40], skin: SKINS[look % 5], hair: [20, 16, 16], hat: 'redcap', chain: true, bag: true, back: '$$$', backCol: [255, 210, 60], run }, extra || {});
-function policeVan(x, z, t, lights) {
+function policeVan(x, z, t, lights, theme) {
+  const T0 = theme || {}, bodyC = T0.body || [236, 236, 242], stripeC = T0.stripe || [30, 70, 160], word = T0.text || 'POLICE';
   const dz = z - V.camZ;
-  box(g, x, 0.3, z, 2.3, 1.6, 5.4, [236, 236, 242]);                                                           // body
-  box(g, x, 0.9, z, 2.32, 0.38, 5.42, [30, 70, 160]);                                                           // blue stripe
-  const r = box(g, x, 0.3, z, 2.3, 1.6, 0.3, [236, 236, 242]);
+  box(g, x, 0.3, z, 2.3, 1.6, 5.4, bodyC);                                                           // body
+  box(g, x, 0.9, z, 2.32, 0.38, 5.42, stripeC);                                                           // blue stripe
+  const r = box(g, x, 0.3, z, 2.3, 1.6, 0.3, bodyC);
   box(g, x, 1.9, z + 0.4, 2.0, 0.7, 2.2, [225, 225, 232]);                                                      // cab roof
-  if (r) { onRect(g, r, 0.08, 0.12, 0.92, 0.42, [45, 60, 85]); onRect(g, r, 0.0, 0.55, 1, 0.7, [30, 70, 160]); textOnRect(g, r, 'POLICE', 0.5, 0.62, 0.1, [255, 255, 255]); onRect(g, r, 0.05, 0.78, 0.2, 0.9, [225, 40, 40]); onRect(g, r, 0.8, 0.78, 0.95, 0.9, [225, 40, 40]); }
+  if (r) { onRect(g, r, 0.08, 0.12, 0.92, 0.42, [45, 60, 85]); onRect(g, r, 0.0, 0.55, 1, 0.7, stripeC); textOnRect(g, r, word, 0.5, 0.62, 0.1, [255, 255, 255]); onRect(g, r, 0.05, 0.78, 0.2, 0.9, [225, 40, 40]); onRect(g, r, 0.8, 0.78, 0.95, 0.9, [225, 40, 40]); }
   const on = lights && Math.floor(t * 7) % 2 === 0;                                                             // flashing roof lights
   box(g, x - 0.5, 2.6, z + 0.9, 0.7, 0.22, 0.45, on ? [255, 40, 50] : [110, 20, 25]); box(g, x + 0.5, 2.6, z + 0.9, 0.7, 0.22, 0.45, on ? [60, 90, 255] : [20, 30, 100]);
   box(g, x - 1.0, 0, z + 0.4, 0.28, 0.6, 0.8, [25, 25, 28]); box(g, x + 1.0, 0, z + 0.4, 0.28, 0.6, 0.8, [25, 25, 28]);
@@ -376,6 +590,10 @@ function drawOkada(o) {
 }
 function drawObstacleBody(o) {
   const bz = o.z;
+  if (o.onc) { drawOncoming(o); return; }                       // vehicles on your carriageway come TOWARDS you: we see their fronts
+  if (o.type === 'pothole') { drawPothole(o); return; }
+  if (OBS_DRAW[o.type]) { OBS_DRAW[o.type](o); return; }
+  if (o.type === 'puddle') { drawPuddle(o); return; }
   if (o.type === 'danfo') drawDanfo(o);
   else if (o.type === 'truck') drawTruck(o);
   else if (o.type === 'okada') drawOkada(o);
@@ -399,14 +617,14 @@ function exhaustPuffs(o) {
   }
 }
 function drawObstacleInner(o) {
-  const moving = o.vz > 0.5 && (o.type === 'danfo' || o.type === 'truck' || o.type === 'okada');
+  const moving = Math.abs(o.vz) > 0.5 && (o.type === 'danfo' || o.type === 'truck' || o.type === 'okada');
   if (!moving) { drawObstacleBody(o); return; }
   const dz = o.z + o.d / 2 - V.camZ;
   g.save();
   if (dz > V.near) g.translate(0, Math.sin(T * (o.type === 'okada' ? 17 : 11) + o.seed * 20) * 0.04 * V.F / dz);   // suspension bounce
   drawObstacleBody(o);
   g.restore();
-  if (o.type !== 'okada') exhaustPuffs(o);
+  if (o.type !== 'okada' && o.vz > 0) exhaustPuffs(o);
 }
 
 function drawObstacle(o) {
@@ -498,7 +716,7 @@ function bridgeSegment(i, side, items) {
   if (side < 0 && m >= BRIDGE_FROM && m < BRIDGE_FROM + SEG) items.push({ z: z + 2, fn: () => bridgeGantry(z + 2) });
   // wooden canoes on the lagoon and low green mangrove islands in the distance (drawn at water level, far below the deck)
   if (r(1) < 0.4) {
-    const bx = side * (16 + r(2) * 70), bz = z + r(3) * SEG;
+    const bx = side * ((side > 0 ? 52 : 18) + r(2) * 70), bz = z + r(3) * SEG;     // the right side is 16 m further out: the second carriageway is in the way
     items.push({ z: bz + 3, fn: () => {
       box(g, bx, -9, bz, 2.0, 0.7, 7.0, [112, 78, 48]); box(g, bx, -8.3, bz + 1.5, 1.6, 0.25, 0.7, [150, 105, 62]);
       box(g, bx, -8.3, bz + 4.5, 0.5, 1.4, 0.5, [235, 120, 40]);                                    // fisherman
@@ -515,17 +733,19 @@ function buildingSegment(i, side, items) {
   if (zone === 'bridge') { bridgeSegment(i, side, items); return; }
   if (zone === 'ramp') { const lz = i * SEG; if (i % 2 === 0) items.push({ z: lz + 2, fn: () => { const lx = side * 4.9; box(g, lx, 0, lz + 2, 0.18, 4.6, 0.18, [60, 60, 70]); box(g, lx - side * 0.5, 4.4, lz + 1.9, 1.1, 0.16, 0.4, [60, 60, 70]); box(g, lx - side * 0.9, 4.25, lz + 1.95, 0.35, 0.14, 0.3, [255, 236, 170]); } }); return; }
   if (isJunction(i)) { junctionScene(i, side, items); return; }
-  const r = k => rnd(i * 2 + (side > 0 ? 1 : 0), k), z = i * SEG;
+  const r = k => rnd(i * 2 + (side > 0 ? 1 : 0), k), z = i * SEG, lk = lgaAt(z).kind;
   const bay = bayAt(i); if (bay === side) bayScene(i, side, items);
   // pedestrians on the pavement
-  const walkers = bay === side ? 0 : Math.floor(r(11) * 3);
+  const walkers = bay === side ? 0 : Math.floor(r(11) * (lk === 'market' ? 5 : 3));
   for (let k = 0; k < walkers; k++) {
-    const wx = side * (5.2 + r(12 + k) * 2.6), wz = z + r(15 + k) * SEG, sk = SKINS[Math.floor(r(30 + k) * 5)];
-    items.push({ z: wz, fn: () => person(wx + Math.sin(T * 1.4 + wz) * 0.12, 0, wz, { shirt: SHIRTS[Math.floor(r(33 + k) * 7)], pants: PANTS[Math.floor(r(36 + k) * 4)], skin: sk }) });
+    const wx = side * (side < 0 ? 7.0 + r(12 + k) * 1.0 : 5.2 + r(12 + k) * 2.6), bz = z + SEG / 2 + (r(15 + k) - 0.5) * SEG * 0.6, sk = SKINS[Math.floor(r(30 + k) * 5)];
+    const amp = 4 + r(40 + k) * 4, sp = 0.32 + r(41 + k) * 0.3, ph = r(42 + k) * 6.28, shirt = SHIRTS[Math.floor(r(33 + k) * 7)], pants = PANTS[Math.floor(r(36 + k) * 4)];
+    const wzNow = () => bz + Math.sin(T * sp + ph) * amp;                                               // strolls along the pavement and turns round at each end
+    items.push({ z: bz, fn: () => { const a = T * sp + ph, wz = wzNow(), toward = Math.cos(a) < 0; person(wx + Math.sin(T * 0.8 + ph) * 0.15, 0, wz, { shirt, pants, skin: sk, walk: T * 6.2 * (0.7 + sp) + ph, front: toward }); } });
   }
   // market stall with a coloured umbrella
-  if (r(20) < 0.32 && bay !== side) {
-    const sx = side * 6.7, sz = z + r(21) * (SEG - 3), col = STALL_COLS[Math.floor(r(22) * 5)];
+  if (r(20) < (lk === 'market' ? 0.75 : 0.32) && bay !== side) {
+    const sx = side * (side < 0 ? 7.5 : 6.7), sz = z + r(21) * (SEG - 3), col = STALL_COLS[Math.floor(r(22) * 5)];
     items.push({ z: sz + 1, fn: () => {
       const dzs = sz - V.camZ; if (dzs > 80) return;
       if (dzs > 36) { const k = V.F / dzs, ax = SX(sx, dzs), ay = SY(0, dzs); g.fillStyle = fogged([150, 100, 60], dzs); g.fillRect(ax - 0.85 * k, ay - 0.85 * k, 1.7 * k, 0.85 * k); g.fillStyle = fogged(col, dzs); g.fillRect(ax - 1.1 * k, ay - 2.2 * k, 2.2 * k, 0.3 * k); return; }
@@ -536,10 +756,10 @@ function buildingSegment(i, side, items) {
     } });
   }
   if (i % 17 === 5 && side < 0) items.push({ z: z + 2, fn: () => footBridge(z) });
-  if (r(1) < 0.16) {   // gap between buildings: a tree
+  if (r(1) < (lk === 'coast' ? 0.5 : lk === 'rough' ? 0.1 : 0.16)) {   // gap between buildings: a tree
     const tx = side * (7 + r(2) * 2);
     items.push({ z: z + 5, fn: () => {
-      if (r(2) < 0.5) {   // palm
+      if (r(2) < (lk === 'coast' ? 0.9 : 0.5)) {   // palm
         box(g, tx, 0, z + 5, 0.42, 3.8, 0.42, [112, 82, 52]); const cx = tx, cz = z + 5.2;
         box(g, cx, 3.6, cz - 1.5, 0.5, 0.3, 3.0, [38, 128, 66]); box(g, cx - 1.5, 3.6, cz - 0.25, 3.0, 0.3, 0.5, [38, 128, 66]);
         box(g, cx, 3.85, cz - 1.0, 0.5, 0.3, 2.0, [60, 160, 84]); box(g, cx - 1.0, 3.85, cz - 0.25, 2.0, 0.3, 0.5, [60, 160, 84]);
@@ -550,7 +770,9 @@ function buildingSegment(i, side, items) {
     } });
     return;
   }
-  const w = 6 + r(2) * 5, h = 9 + r(3) * 22, x = side * (8.3 + w / 2), pal = [[218, 196, 160], [196, 170, 138], [168, 184, 196], [204, 150, 118], [154, 166, 150], [224, 204, 172], [186, 120, 100], [230, 220, 200]];
+  if (lk === 'port' && r(40) < 0.55) { containerStack(i, side, items, r); return; }
+  if (lk === 'rough' && r(41) < 0.22) { sandSite(i, side, items, r); return; }
+  const w = 6 + r(2) * 5, h = (9 + r(3) * 22) * ({ city: 1.5, coast: 0.5, rough: 0.55, market: 0.8, port: 0.6 }[lk] || 1) * (inStreet ? 0.62 : 1), x = side * (8.3 + w / 2), pal = [[218, 196, 160], [196, 170, 138], [168, 184, 196], [204, 150, 118], [154, 166, 150], [224, 204, 172], [186, 120, 100], [230, 220, 200]];
   const col = pal[Math.floor(r(4) * pal.length)], shop = STALL_COLS[Math.floor(r(5) * 5)];
   items.push({ z: z + SEG / 2, fn: () => {
     box(g, x, 0, z, w, h, SEG - 0.6, col);

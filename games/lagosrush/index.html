@@ -4,14 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2a1a3a">
-<title>Lagos Rush — XD_Arcade</title>
+<title>Lagos Rush — XD-GameHub</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://xdarcade-one.vercel.app/games/lagosrush/index.html">
+<meta name="description" content="Play Lagos Rush free in your browser on XD-GameHub.">
 </head>
 <body class="lr-body">
 <canvas id="cv"></canvas>
 
-<a class="lr-back" href="../../index.html" aria-label="Back to XD_Arcade">&larr;</a>
+<a class="lr-back" href="../../index.html" aria-label="Back to XD-GameHub">&larr;</a>
 
 <div class="hud" id="hud" hidden>
   <div class="hud-box"><span class="hud-label">DISTANCE</span><span class="hud-val" id="distVal">0m</span></div>
@@ -19,7 +21,10 @@
   <div class="hud-box"><span class="hud-label">SCORE</span><span class="hud-val" id="scoreVal">0</span></div>
   <button class="hud-pause" id="pauseBtn" aria-label="Pause">❚❚</button>
 </div>
+<div class="lga-chip" id="lgaChip">📍 Ikeja</div>
+<div class="turn-chip" id="turnChip" hidden></div>
 <div class="mission-chip" id="missionChip" hidden></div>
+<button class="hint-btn" id="hintBtn" aria-label="Hint">💡<b id="hintN">10</b></button>
 <button class="skip-btn" id="skipBtn" hidden>Skip ▶</button>
 <div class="power-row" id="powerRow"></div>
 <div class="toast" id="toast"></div>
@@ -28,7 +33,7 @@
   <div class="dash-top">
     <div class="pill"><span class="s-label">BEST</span><span class="s-val" id="bestVal">0</span></div>
     <h1 class="lr-title mini">LAGOS <span>RUSH</span></h1>
-    <div class="pill"><span class="s-label">NAIRA</span><span class="s-val naira" id="totalVal">₦0</span></div>
+    <div class="pill"><span class="s-label">NAIRA</span><span class="s-val naira" id="totalVal">₦0</span><span class="s-sub" id="walletLine"></span></div>
   </div>
   <div class="hero">
     <button class="hero-arrow" id="prevChar" type="button" aria-label="Previous character">&#8249;</button>
@@ -42,7 +47,9 @@
   <div class="loadout" id="loadout"></div>
   <button class="big-btn" id="playBtn">▶ PLAY</button>
   <div class="dash-nav">
-    <button class="lr-help" type="button" id="shopBtn">🛒 Shop</button>
+    <button class="lr-help" type="button" id="shopBtn">🛒 Market</button>
+    <button class="lr-help" type="button" id="openRank">🏆 Ranking</button>
+    <button class="lr-help" type="button" id="openAcct">👤 Account</button>
     <button class="lr-help" type="button" onclick="XDHowTo.open('lagosrush')">📖 How to play</button>
     <button class="lr-help" type="button" onclick="XDHowTo.openUpdates()">✨ Updates</button>
     <button class="lr-help icon" id="soundBtn" type="button" aria-label="Sound">🔊</button>
@@ -50,10 +57,47 @@
 </section>
 
 <section class="panel shop" id="shop" hidden>
-  <div class="shop-top"><button class="lr-help" id="shopBack" type="button">&larr; Back</button><h2>SHOP</h2><div class="pill"><span class="s-label">NAIRA</span><span class="s-val naira" id="shopNaira">₦0</span></div></div>
+  <div class="shop-top"><button class="lr-help" id="shopBack" type="button">&larr; Back</button><h2>MARKET</h2><div class="pill"><span class="s-label">NAIRA</span><span class="s-val naira" id="shopNaira">₦0</span></div><div class="pill"><span class="s-label">DIAMONDS</span><span class="s-val gem" id="shopGems">💎0</span></div></div>
   <div class="shop-tabs" id="shopTabs"></div>
   <div class="shop-list" id="shopList"></div>
   <p class="shop-hint">Boosters you buy appear on the home screen. Tick the ones to take on your next run.</p>
+</section>
+
+<section class="panel rank acct" id="acctPanel" hidden>
+  <div class="shop-top"><button class="lr-help" id="acctBack" type="button">&larr; Back</button><h2>ACCOUNT</h2></div>
+  <div id="acctOut">
+    <p class="note">☁️ Create a free account so your <b>naira, 💎 diamonds, hints, boosters and characters</b> are never lost, even on a new phone.</p>
+    <div class="shop-tabs" id="acctTabs"></div>
+    <label class="rk-name">Name <input id="acctName" maxlength="16" autocomplete="username" autocapitalize="off" placeholder="3 to 16 letters or numbers"></label>
+    <label class="rk-name">Password <input id="acctPw" type="password" maxlength="64" placeholder="6 or more characters"></label>
+    <button class="big-btn" id="acctGo" type="button">Create my account</button>
+    <p class="acct-err" id="acctErr"></p>
+    <p class="shop-hint">There is no email, so we cannot reset a forgotten password. Choose one you will remember.</p>
+  </div>
+  <div id="acctIn" hidden>
+    <div class="acct-who">👤 <b id="acctWho"></b></div>
+    <p class="note" id="acctMsg"></p>
+    <button class="lr-help" id="acctSave" type="button">☁️ Save now</button>
+    <button class="link-btn" id="acctOutBtn" type="button">Log out</button>
+  </div>
+</section>
+
+<section class="panel rank" id="rankPanel" hidden>
+  <div class="shop-top"><button class="lr-help" id="rankBack" type="button">&larr; Back</button><h2>RANKING</h2></div>
+  <label class="rk-name">Your name <input id="rankName" maxlength="16" autocomplete="off"></label>
+  <div class="shop-tabs" id="rankTabs"></div>
+  <div class="rk-list" id="rankList"></div>
+  <p class="shop-hint" id="rankInfo"></p>
+</section>
+
+<section class="panel revive" id="revive" hidden>
+  <h2 class="over-title">CONTINUE?</h2>
+  <p class="over-line" id="reviveNote">Keep your run going!</p>
+  <div class="rv-time"><span id="reviveTime">6</span></div>
+  <div class="rv-bar"><i id="reviveBar"></i></div>
+  <button class="big-btn" id="reviveYes">💎 5 · REVIVE</button>
+  <p class="rv-info">You have 💎 <b id="reviveHave">0</b> · <b id="reviveLeft">2</b> revive(s) left this run</p>
+  <button class="link-btn" id="reviveNo">No thanks</button>
 </section>
 
 <section class="panel" id="over" hidden>
@@ -66,6 +110,9 @@
     <div><span class="s-label">BEST</span><span class="s-val" id="oBest">0</span></div>
   </div>
   <div class="over-extra" id="oExtra" hidden></div>
+  <div class="over-extra" id="oLga"></div>
+  <div class="rank-after" id="rankAfter" hidden></div>
+  <button class="link-btn" id="saveNudge" type="button" hidden>☁️ Save my progress with a free account</button>
   <div class="newbest" id="newBest" hidden>🏆 NEW BEST!</div>
   <button class="big-btn" id="againBtn">↻ RUN AGAIN</button>
   <button class="wa-btn" id="shareBtn">📲 Share your score</button>
@@ -82,8 +129,14 @@
 <script src="../../js/howto.js" data-button="0"></script>
 <script src="engine.js"></script>
 <script src="art.js"></script>
+<script src="lga.js"></script>
+<script src="characters.js"></script>
 <script src="story.js"></script>
 <script src="dash.js"></script>
+<script src="rank.js"></script>
+<script src="pay.js"></script>
+<script src="account.js"></script>
 <script src="game.js"></script>
+<script src="../../js/update.js"></script>
 </body>
 </html>
