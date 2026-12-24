@@ -4,3 +4,6 @@ q.addEventListener('input',filter);chips.forEach(b=>b.addEventListener('click',(
 
 // Real Lagos Rush ranking; stays empty when the server has none
 fetch('api/leaderboard').then(r=>r.ok?r.json():null).then(j=>(j&&j.top||[]).slice(0,5).forEach(p=>{const li=document.createElement('li');li.textContent=`${p.name}: ${p.score.toLocaleString()} (Lagos Rush)`;document.getElementById('top').append(li)})).catch(()=>{});
+
+// Show the signed-in player in the menu
+try{const me=JSON.parse(localStorage.getItem('lagosrush-acct')),a=document.querySelector('nav a[href="account.html"]');if(me&&a)a.textContent=me.name}catch(e){}
