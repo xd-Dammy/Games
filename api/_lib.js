@@ -1,5 +1,7 @@
 // shared helpers for the serverless functions (files starting with _ are not exposed as URLs)
-const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL, TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+// Vercel may add a prefix to these names when a database is connected, so match by ending
+const env = (...ends) => { for (const e of ends) { const k = Object.keys(process.env).find(n => n.endsWith(e)); if (k && process.env[k]) return process.env[k]; } };
+const URL_ = env('UPSTASH_REDIS_REST_URL', 'KV_REST_API_URL'), TOKEN = env('UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_TOKEN');
 exports.configured = () => !!(URL_ && TOKEN);
 exports.redis = async (...cmd) => {
   const r = await fetch(URL_, { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
