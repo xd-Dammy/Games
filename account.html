@@ -13,15 +13,16 @@ let idToken;const say=m=>$('msg').textContent=m;
 async function fb(method,body){const key='AIzaSyCfK1kjbnJ-wVC0CF9YP9PuaXjBTvfByE4';
 const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+method+'?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();
 if(!r.ok)throw Error({EMAIL_EXISTS:'That email already has an account. Log in instead.',INVALID_LOGIN_CREDENTIALS:'Wrong email or password'}[j.error.message]||'Firebase: '+j.error.message);return j}
-async function enter(extra){const j=await api('api/account',{action:'firebase',idToken,...extra});if(j.needName){$('out').hidden=true;$('more').hidden=true;$('pick').hidden=false;say('');return}
-localStorage.setItem('lagosrush-acct',JSON.stringify({name:j.name,token:j.token}));localStorage.setItem('lagosrush-pid','u:'+j.name.toLowerCase());localStorage.setItem('lagosrush-name',j.name);localStorage.setItem('lagosrush-sync','{"at":0,"dirty":0}');location.reload()}
+async function enter(){const j=await api('api/account',{action:'firebase',idToken,name:$('n').value.trim(),oldPassword:$('o').value});
+if(j.needName){$('out').hidden=true;$('more').hidden=true;$('pick').hidden=false;say('');return}
+localStorage.setItem('lagosrush-acct',JSON.stringify({name:j.name,token:j.token}));localStorage.setItem('lagosrush-pid','u:'+j.name.toLowerCase());localStorage.setItem('lagosrush-name',j.name);localStorage.setItem('lagosrush-sync','{"at":0,"dirty":0}');location.href='index.html'}
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{try{idToken=(await fb(b.dataset.a,{email:$('e').value.trim(),password:$('p').value,returnSecureToken:true})).idToken;await enter()}catch(e){say(e.message)}});
-$('save').onclick=()=>enter({name:$('n').value,oldPassword:$('o').value}).catch(e=>say(e.message));
+$('save').onclick=()=>{if(!$('n').value.trim())return say('Type a username first.');enter().catch(e=>say(e.message))};
 $('reset').onclick=()=>fb('sendOobCode',{requestType:'PASSWORD_RESET',email:$('e').value.trim()}).then(()=>say('Check your email for a reset link.')).catch(e=>say(e.message));
 // Google and phone use the Firebase SDK; it is loaded early so the Google popup opens straight from the tap
 const CDN='https://www.gstatic.com/firebasejs/13.5.1/';let F,auth,verifier,sent;
 const ready=Promise.all([import(CDN+'firebase-app.js'),import(CDN+'firebase-auth.js')]).then(([a,m])=>{F=m;auth=m.getAuth(a.initializeApp({apiKey:'AIzaSyCfK1kjbnJ-wVC0CF9YP9PuaXjBTvfByE4',authDomain:'xdgamehub.firebaseapp.com',projectId:'xdgamehub',appId:'1:405269466875:web:99a29ef2fd56b9ae506a5e'}))});ready.catch(()=>{});
-const done=async c=>{idToken=await c.user.getIdToken();await enter()},fail=e=>say(e.code?'Could not sign in ('+e.code+')':e.message);
+const done=async c=>{idToken=await c.user.getIdToken();await enter()},fail=e=>say(e.code==='auth/popup-closed-by-user'?'The Google window closed before sign-in finished. Tap Google again and keep it open.':e.code?'Could not sign in ('+e.code+')':e.message);
 $('google').onclick=()=>{if(!F)return say('Still loading. Tap again in a moment.');F.signInWithPopup(auth,new F.GoogleAuthProvider()).then(done).catch(fail)};
 $('sms').onclick=async()=>{try{await ready;const n=$('ph').value.replace(/[\s-]/g,'');if(!/^\+\d{8,15}$/.test(n))return say('Start with + and your country code, like +234.');
 verifier=verifier||new F.RecaptchaVerifier(auth,'cap',{size:'invisible'});sent=await F.signInWithPhoneNumber(auth,n,verifier);$('codebox').hidden=false;say('Code sent.')}catch(e){if(verifier){verifier.clear();verifier=null}fail(e)}};
