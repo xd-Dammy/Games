@@ -1,9 +1,10 @@
 // Change this number on every release. ANY change to this file makes phones download the new version.
-const CACHE_NAME = 'xd-gamehub-v30';
+const CACHE_NAME = 'xd-gamehub-v33';
 const CORE_ASSETS = [
   './',
   './index.html',
   './css/hub.css',
+  './js/cloud.js',
   './privacy.html',
   './terms.html',
   './account.html',
