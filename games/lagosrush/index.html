@@ -16,13 +16,13 @@
 <progress id="xdBar" max="1" value="0" style="width:min(280px,80vw);accent-color:#0066FF"></progress><p id="xdMsg">Preparing Lagos streets…</p>
 <button id="xdRetry" type="button" hidden onclick="location.reload()" style="padding:12px 26px;border:0;border-radius:10px;background:#0066FF;color:#fff;font-weight:700">Retry</button></div>
 <script>
-(function(){const total=12,msgs=['Preparing Lagos streets…','Loading vehicles…','Preparing your driving experience…','Almost ready!'],$=i=>document.getElementById(i);let n=0,failed=false,done=false;
+(function(){const total=12,msgs=['Preparing Lagos streets…','Loading vehicles…','Preparing your driving experience…','Almost ready!'],$=i=>document.getElementById(i);let n=0,failed=false,done=false;const began=Date.now();
 const block=e=>{if(!done)e.stopImmediatePropagation()};addEventListener('keydown',block,true);
 window.xdFail=why=>{if(done||failed)return;failed=true;console.error('Lagos Rush failed to load:',why);$('xdMsg').textContent='Lagos Rush could not load. Check your connection and try again.';$('xdBar').hidden=true;$('xdRetry').hidden=false};
 addEventListener('error',e=>{if(e.message)xdFail(e.message+' at '+e.filename+':'+e.lineno)});
 const slow=setTimeout(()=>xdFail('timed out'),30000);
 window.xdStep=()=>{if(failed)return;n++;$('xdBar').value=n/(total+1);$('xdMsg').textContent=msgs[Math.min(3,Math.floor(n/total*3))];
-if(n===total)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(failed)return;done=true;clearTimeout(slow);$('xdBar').value=1;$('xdLoad').remove()}))};})();
+if(n===total)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(failed)return;clearTimeout(slow);$('xdBar').value=1;setTimeout(()=>{done=true;$('xdLoad').remove()},Math.max(0,1500-(Date.now()-began)))}))};})();
 </script>
 <canvas id="cv"></canvas>
 
