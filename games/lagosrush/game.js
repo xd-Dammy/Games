@@ -261,9 +261,9 @@ function nextJunction(maxAhead) {                                            // 
   return -1;
 }
 const streetName = i => STREETS[Math.floor(rnd(i, 6) * STREETS.length)];
-function startTurn(i) { turnAnim = { t: 0, action: 'enter', swapped: false, i }; invuln = Math.max(invuln, 1.4); sfx.lane(); toast('SIDE STREET! 🛣️', 'good'); }
+function startTurn(i) { turnAnim = { t: 0, action: 'enter', swapped: false, i }; invuln = Math.max(invuln, 1.4); sfx.lane(); toast('SIDE STREET! Swipe right from the right lane to leave', 'good'); }
 function enterStreet(i) {
-  inStreet = { start: P.z, end: P.z + 380, name: streetName(i), gem: false };
+  inStreet = { start: P.z, end: P.z + 1200, name: streetName(i), gem: false };
   obstacles = []; coins = []; pups = []; laneFront = [[-1e9, -1e9, -1e9], [-1e9, -1e9, -1e9]]; laneEnd = [[-1e9, -1e9, -1e9], [-1e9, -1e9, -1e9]];
   P.lane = 1; P.x = -3; nextRow = P.z + 40; pavNext = P.z + 45; lastRowSafe = 1; bonus += 50; hintT = 0;
 }
@@ -368,6 +368,7 @@ function startBoost(kind) {                                      // the okada li
 function changeLane(d) {
   if (mode !== 'play' || turnAnim) return;
   if (P.route === 0 && P.lane === -1 && d < 0) { const j = nextJunction(14); if (j >= 0 && !inStreet) { startTurn(j); return; } }          // on the pavement at a junction: swipe left to turn into the side street
+  if (inStreet && !turnAnim && P.lane === 2 && d > 0 && P.z > inStreet.start + 60) { turnAnim = { t: 0, action: 'exit', swapped: false }; sfx.lane(); return; }   // swipe right at the edge to leave
   const lo = P.route === 0 && pavAllowed(P.z + 5) ? -1 : 0, n = clamp(P.lane + d, lo, 2);
   if (n !== P.lane) { P.lane = n; sfx.lane(); if (n === -1 && !pavSeen) { pavSeen = true; toast('PAVEMENT! 🚶 No traffic, but watch the people and poles', 'good'); } }
 }
