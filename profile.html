@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Player profile | XD-GameHub</title><meta name="description" content="Player profile on XD-GameHub."><link rel="icon" href="assets/icon-32.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/hub.css"></head>
+<body><header class="hub-header"><a class="brand" href="index.html">XD-Game<b>Hub</b></a><nav><a href="index.html">Home</a><a href="community.html">Community</a><a href="account.html">Account</a></nav></header>
+<main><section class="band"><h2 id="who">Player</h2><p id="bio"></p><button class="cta" id="clear" hidden>Clear bio (moderator)</button><p id="msg" role="status"></p></section></main>
+<script>
+const $=i=>document.getElementById(i),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},acct=get('lagosrush-acct');
+async function api(url,data){const r=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(acct?acct.token:'')},body:data&&JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Not available right now');return j}
+const name=new URLSearchParams(location.search).get('name')||(acct&&acct.name)||'';
+api('api/profile?name='+encodeURIComponent(name)).then(p=>{$('who').textContent=p.avatar+' '+p.name;$('bio').textContent=p.bio||'No bio yet.';$('clear').hidden=!p.admin||p.own;$('clear').onclick=()=>api('api/profile',{name:p.name}).then(()=>location.reload())}).catch(e=>$('msg').textContent=e.message);
+</script></body></html>
