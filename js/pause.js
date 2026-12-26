@@ -57,7 +57,7 @@
   let btn, overlay, titleEl, actionsEl, countEl, counting = null;
   const css = `
 .xd-pause-btn{position:absolute;right:16px;top:22px;z-index:50;width:38px;height:38px;border-radius:50%;border:1px solid #2a3040;background:#12161F;color:#F5F5F0;font-size:13px;letter-spacing:-1px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
-.xd-pause-btn:hover{border-color:#FF3D6E}
+.xd-pause-btn:hover{border-color:#0066FF}
 .xd-pause-btn.floating{position:fixed;top:12px}
 .xd-pause-overlay{position:fixed;inset:0;z-index:99999;background:rgba(11,14,20,.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;touch-action:none;user-select:none;-webkit-user-select:none;color:#F5F5F0;font-family:'Inter',system-ui,sans-serif;text-align:center}
 .xd-pause-overlay[hidden]{display:none}
@@ -65,7 +65,7 @@
 .xd-pause-sub{font-size:14px;color:#8A8F9C}
 .xd-pause-actions{display:flex;flex-direction:column;gap:10px;width:min(78vw,260px)}
 .xd-pause-actions button,.xd-pause-actions a{font-family:inherit;font-weight:700;font-size:16px;padding:13px 18px;border-radius:12px;border:1px solid #2a3040;background:#12161F;color:#F5F5F0;cursor:pointer;text-decoration:none;display:block}
-.xd-pause-actions .primary{background:#FF3D6E;border-color:#FF3D6E}
+.xd-pause-actions .primary{background:#0066FF;border-color:#0066FF}
 .xd-pause-count{font-family:'Bebas Neue',Impact,sans-serif;font-size:120px;line-height:1;color:#FFD23D}`;
   function build() {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

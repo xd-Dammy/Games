@@ -17,10 +17,19 @@
 
   // ====================================================== UPDATES (newest first)
   const UPDATES = [
-    { date: 'Nov 19, 2026', tag: 'NEW', title: 'Lagos Rush · Pavements and side streets',
+    { date: 'Dec 25, 2026', tag: 'NEW', title: 'XD Arcade is now XD-GameHub',
+      items: ['New name, logo, colours and homepage, with game search and categories. Play. Connect. Enjoy.',
+              'Play a friend online: Tic-Tac-Toe, Connect 4, Rock Paper Scissors, Chess and Checkers, using a room code. You can now rejoin after a refresh and ask for a rematch.',
+              'Pong has a 2 Players mode on one screen.',
+              'One account for the whole site: sign in with email, Google or phone. High scores follow you, and you get a profile, achievements and a community with likes and comments.',
+              'Lagos Rush: new loading screen. In a side street you now turn back yourself: at a turning, go to the right lane and swipe right.',
+              'New Privacy Policy and Terms pages.',
+              'Invite friends to online games on WhatsApp, share your scores, and install XD-GameHub as an app.',
+              'New leaderboards: Lagos Rush, plus online Tic-Tac-Toe and Connect 4 wins for signed-in players.'] },
+    { date: 'Nov 19, 2026', title: 'Lagos Rush · Pavements and side streets',
       items: ['Run on the pavement! Swipe left from the left lane to step onto it. There is no traffic, but you are a bit slower and it is full of walking people, hawkers\' tables, poles, kiosks and open gutters.',
               'The people on the pavement now really walk, and you can see their faces when they walk towards you.',
-              'At a junction, get on the pavement and swipe left to turn into the side street: a narrow Lagos street with parked cars, keke, goats, potholes, lots of coins and a 💎. Make it to the end for a +150 bonus.'] },
+              'At a junction, get on the pavement and swipe left to turn into the side street: a narrow Lagos street with parked cars, keke, goats, potholes, lots of coins and a 💎.'] },
     { date: 'Nov 18, 2026', title: 'Accounts, and Lagos Rush fixes',
       items: ['👤 Accounts: create a free account and your naira, 💎 diamonds, hints, boosters, upgrades and characters are saved in the cloud. A new phone or cleared browser never loses them.',
               'Fixed: boats showing on the road on the bridge.',
@@ -204,10 +213,10 @@
 .xd-hw-head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
 .xd-hw-title{font-family:'Bebas Neue',Impact,sans-serif;font-size:30px;letter-spacing:2px;line-height:1;flex:1}
 .xd-hw-x{width:36px;height:36px;border-radius:50%;border:1px solid #2a3040;background:#020617;color:#F5F5F0;font-size:16px;cursor:pointer;padding:0}
-.xd-hw-x:hover{border-color:#FF3D6E}
+.xd-hw-x:hover{border-color:#0066FF}
 .xd-hw-tabs{display:flex;gap:6px;padding:0 16px 10px}
 .xd-hw-tab{flex:1;font:600 14px 'Inter',system-ui,sans-serif;padding:9px 10px;border-radius:10px;border:1px solid #2a3040;background:#020617;color:#8A8F9C;cursor:pointer}
-.xd-hw-tab[aria-selected=true]{background:#FF3D6E;border-color:#FF3D6E;color:#fff}
+.xd-hw-tab[aria-selected=true]{background:#0066FF;border-color:#0066FF;color:#fff}
 .xd-hw-body{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 18px;font-size:14.5px;line-height:1.55;-webkit-overflow-scrolling:touch}
 .xd-hw-body h3{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:1.5px;font-size:20px;color:#FFD23D;margin:16px 0 6px}
 .xd-hw-body h3:first-child{margin-top:4px}
@@ -218,7 +227,7 @@
 .xd-hw-up{border:1px solid #2a3040;border-radius:12px;padding:12px 13px;margin-bottom:10px;background:#020617}
 .xd-hw-up h4{font-size:15px;margin:2px 0 6px;font-weight:700}
 .xd-hw-up .d{font-size:12px;color:#8A8F9C;letter-spacing:.5px}
-.xd-hw-up .n{display:inline-block;background:#FF3D6E;color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:20px;margin-left:8px;vertical-align:1px}
+.xd-hw-up .n{display:inline-block;background:#0066FF;color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:20px;margin-left:8px;vertical-align:1px}
 .xd-hw-up ul{gap:4px}
 .xd-hw-up li{background:none;border:none;padding:0 0 0 16px;position:relative;color:#D9DBE0}
 .xd-hw-up li::before{content:'•';position:absolute;left:3px;color:#FFD23D}

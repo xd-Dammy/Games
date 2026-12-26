@@ -17,7 +17,7 @@
     if (document.getElementById('xd-update')) return;
     const b = document.createElement('button');
     b.id = 'xd-update'; b.type = 'button'; b.textContent = '✨ New version ready · Tap to update';
-    b.style.cssText = 'position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100001;background:#FF3D6E;color:#fff;border:none;border-radius:999px;padding:12px 20px;font:700 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;max-width:92vw';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100001;background:#0066FF;color:#fff;border:none;border-radius:999px;padding:12px 20px;font:700 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;max-width:92vw';
     b.addEventListener('click', () => { reloading = true; location.reload(); });
     (document.body || document.documentElement).appendChild(b);
   }

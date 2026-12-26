@@ -15,29 +15,21 @@ window.addEventListener('online', updateConnectionStatus);
 window.addEventListener('offline', updateConnectionStatus);
 updateConnectionStatus();
 
-// PWA install prompt
-let deferredPrompt;
-const installBtn = document.getElementById('installBtn');
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  installBtn.hidden = false;
-});
-
-installBtn?.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  if (outcome === 'accepted') {
-    installBtn.hidden = true;
-  }
-  deferredPrompt = null;
-});
-
-window.addEventListener('appinstalled', () => {
-  installBtn.hidden = true;
-});
+// Install as an app: Android and desktop Chrome give a real prompt; elsewhere show the steps
+(function () {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;   // already installed
+  const buttons = [...document.querySelectorAll('.get-app')], help = document.getElementById('installHelp');
+  let ask = null;
+  buttons.forEach(b => { b.hidden = false; b.addEventListener('click', async () => {
+    if (ask) { ask.prompt(); await ask.userChoice; ask = null; return; }
+    help.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? 'On iPhone: open this site in Safari, tap the Share button, then “Add to Home Screen”.'
+      : 'Open your browser menu and choose “Install app” or “Add to Home screen”.';
+    help.scrollIntoView({ block: 'center' });
+  }); });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+  addEventListener('appinstalled', () => { buttons.forEach(b => { b.hidden = true; }); help.textContent = ''; });
+})();
 
 // Offline support + automatic updates: see js/update.js
 
