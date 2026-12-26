@@ -13,6 +13,7 @@
 <script src="../../js/gamekit.js"></script>
 <link rel="canonical" href="https://xdarcade-one.vercel.app/games/connect4/index.html">
 <meta name="description" content="Play Connect Four free in your browser on XD-GameHub.">
+<script src="../../js/cloud.js" defer></script>
 </head>
 <body class="game-body">
 <header class="game-header">
@@ -34,10 +35,12 @@
   <div class="c4-board" id="board" role="grid" aria-label="Connect Four board"></div>
   <p class="turn-indicator" id="statusMsg">Your turn</p>
   <button class="reset-btn" id="resetBtn">New round</button>
+<p style="text-align:center"><a class="mode-btn" href="../../online.html?game=connect4">Play a friend online</a></p>
 </main>
 <script src="../../js/howto.js"></script>
 <script src="../../js/pause.js"></script>
 <script src="game.js"></script>
 <script src="../../js/update.js"></script>
+<script defer src="../../js/share.js"></script>
 </body>
 </html>
