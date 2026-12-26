@@ -83,8 +83,9 @@ function zoneAt(z) {
 
 // ---------- junctions: every ~320 m a side street opens on both sides of the road (no buildings there) ----------
 const JUNC_EVERY = 23, JUNC_AT = 9;
+const backAt = z => !!inStreet && (z - inStreet.start) % 300 > 245;   // a turning back to the main road every 300 m
 function isJunction(i) {
-  if (inStreet) return false;
+  if (inStreet) return backAt(i * SEG + SEG / 2);
   if (i * SEG < 420 || (((i % JUNC_EVERY) + JUNC_EVERY) % JUNC_EVERY) !== JUNC_AT) return false;
   for (let d = -2; d <= 2; d++) if (zoneAt((i + d) * SEG + SEG / 2) !== 'street') return false;
   return true;
@@ -189,7 +190,7 @@ let juncScan = 0;
 function junctionRowZ(from, gap) {
   for (;; juncScan++) {
     if (juncScan * SEG > from + gap) return null;
-    if (!isJunction(juncScan)) continue;
+    if (inStreet || !isJunction(juncScan)) continue;
     const z = juncScan * SEG + SEG / 2 - 2.6;
     if (z < from) continue;
     if (z < from + gap) { juncScan++; return z; }
@@ -261,9 +262,9 @@ function nextJunction(maxAhead) {                                            // 
   return -1;
 }
 const streetName = i => STREETS[Math.floor(rnd(i, 6) * STREETS.length)];
-function startTurn(i) { turnAnim = { t: 0, action: 'enter', swapped: false, i }; invuln = Math.max(invuln, 1.4); sfx.lane(); toast('SIDE STREET! Swipe right from the right lane to leave', 'good'); }
+function startTurn(i) { turnAnim = { t: 0, action: 'enter', swapped: false, i }; invuln = Math.max(invuln, 1.4); sfx.lane(); toast('SIDE STREET! Swipe right at a turning to go back', 'good'); }
 function enterStreet(i) {
-  inStreet = { start: P.z, end: P.z + 1200, name: streetName(i), gem: false };
+  inStreet = { start: P.z, end: Infinity, name: streetName(i), gem: false };
   obstacles = []; coins = []; pups = []; laneFront = [[-1e9, -1e9, -1e9], [-1e9, -1e9, -1e9]]; laneEnd = [[-1e9, -1e9, -1e9], [-1e9, -1e9, -1e9]];
   P.lane = 1; P.x = -3; nextRow = P.z + 40; pavNext = P.z + 45; lastRowSafe = 1; bonus += 50; hintT = 0;
 }
@@ -368,7 +369,7 @@ function startBoost(kind) {                                      // the okada li
 function changeLane(d) {
   if (mode !== 'play' || turnAnim) return;
   if (P.route === 0 && P.lane === -1 && d < 0) { const j = nextJunction(14); if (j >= 0 && !inStreet) { startTurn(j); return; } }          // on the pavement at a junction: swipe left to turn into the side street
-  if (inStreet && !turnAnim && P.lane === 2 && d > 0 && P.z > inStreet.start + 60) { turnAnim = { t: 0, action: 'exit', swapped: false }; sfx.lane(); return; }   // swipe right at the edge to leave
+  if (inStreet && !turnAnim && P.lane === 2 && d > 0 && backAt(P.z)) { turnAnim = { t: 0, action: 'exit', swapped: false }; sfx.lane(); return; }   // swipe right at the edge to leave
   const lo = P.route === 0 && pavAllowed(P.z + 5) ? -1 : 0, n = clamp(P.lane + d, lo, 2);
   if (n !== P.lane) { P.lane = n; sfx.lane(); if (n === -1 && !pavSeen) { pavSeen = true; toast('PAVEMENT! 🚶 No traffic, but watch the people and poles', 'good'); } }
 }
@@ -531,7 +532,7 @@ function updateHud(force) {
   else mc.hidden = true;
   const L = zoneAt(P.z + 20) === 'bridge' ? { n: 'Third Mainland Bridge' } : lgaAt(P.z + 20), lt = '📍 ' + L.n + (inStreet ? ' · ' + inStreet.name : '');
   if ($('lgaChip').textContent !== lt) $('lgaChip').textContent = lt;
-  { const j = turnAnim ? -1 : nextJunction(70), tc = $('turnChip'), msg = j < 0 ? '' : P.lane === -1 ? '◀ SWIPE LEFT to turn into ' + streetName(j) : '◀ Side street ahead: get on the pavement, then swipe left';
+  { const j = turnAnim ? -1 : nextJunction(70), tc = $('turnChip'), msg = inStreet && !turnAnim && (backAt(P.z) || backAt(P.z + 50)) ? 'Turning back ahead: go right, then SWIPE RIGHT ▶' : j < 0 ? '' : P.lane === -1 ? '◀ SWIPE LEFT to turn into ' + streetName(j) : '◀ Side street ahead: get on the pavement, then swipe left';
     if (tc.dataset.m !== msg) { tc.dataset.m = msg; tc.textContent = msg; tc.hidden = !msg; } }
   if ($('hintN').textContent !== String(wallet.hints)) $('hintN').textContent = wallet.hints; $('hintBtn').classList.toggle('on', hintT > 0);
   const pw = [];
