@@ -7,7 +7,7 @@
 <title>XD-GameHub: Free online browser games</title>
 <meta name="description" content="Play 24 free browser games on XD-GameHub: puzzles, arcade, strategy and a 3D run through Lagos.">
 <link rel="canonical" href="https://xdarcade-one.vercel.app/">
-<meta property="og:type" content="website"><meta property="og:title" content="XD-GameHub"><meta property="og:description" content="Play 24 free browser games on XD-GameHub: puzzles, arcade, strategy and a 3D run through Lagos."><meta property="og:url" content="https://xdarcade-one.vercel.app/"><meta property="og:image" content="https://xdarcade-one.vercel.app/assets/<meta name="google-site-verification" content="N-Ri-UCUnAU7wqzlx9HQkK6MaRm04NKi41cnDxGwMG0" />
+<meta property="og:type" content="website"><meta property="og:title" content="XD-GameHub"><meta property="og:description" content="Play 24 free browser games on XD-GameHub: puzzles, arcade, strategy and a 3D run through Lagos."><meta property="og:url" content="https://xdarcade-one.vercel.app/"><meta property="og:image" content="https://xdarcade-one.vercel.app/assets/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "XD-GameHub", "url": "https://xdarcade-one.vercel.app/"}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon-32.png">
@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/hub.css">
+<script src="js/cloud.js" defer></script>
 </head>
 <body>
 
@@ -22,17 +23,17 @@
 
 <header class="hub-header">
 <a class="brand" href="index.html"><img src="assets/icon-192.png" alt="" width="40" height="40">XD-Game<b>Hub</b></a>
-<nav aria-label="Main"><a href="index.html">Home</a><a href="#games">Games</a><a href="#community">Community</a><a href="scores/index.html">Leaderboards</a><a href="#about">About</a><a href="account.html">Log in / Sign up</a></nav>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="#games">Games</a><a href="#community">Community</a><a href="leaderboards.html">Leaderboards</a><a href="#about">About</a><a href="account.html">Log in / Sign up</a></nav>
 <div class="header-status" id="connectionStatus"><span class="status-dot"></span><span class="status-text">Online</span></div>
 </header>
 <main>
 <section class="top"><div><h1>Play more.<br><b>Connect more.</b></h1>
 <p>One destination for games, gamers and entertainment. Find your next challenge, beat your best score and have fun.</p>
 <a class="cta" href="#games">Explore games</a>
-<button type="button" class="hero-btn" id="howBtn">How to play</button><button type="button" class="hero-btn" id="newsBtn">What’s new<span class="news-dot" id="newsDot" hidden></span></button></div>
+<button type="button" class="cta get-app" hidden>Install app</button><p id="installHelp" role="status"></p><button type="button" class="hero-btn" id="howBtn">How to play</button><button type="button" class="hero-btn" id="newsBtn">What’s new<span class="news-dot" id="newsDot" hidden></span></button></div>
 <img src="assets/hero.jpg" alt="Gamer wearing XD headphones and holding a controller" width="524" height="486"></section>
 <section id="games"><h2>Games</h2>
-<input type="search" id="q" placeholder="Search games" aria-label="Search games"><div class="chips"><button type="button" data-f="All" aria-pressed="true">All</button><button type="button" data-f="Arcade" aria-pressed="false">Arcade</button><button type="button" data-f="Puzzle" aria-pressed="false">Puzzle</button><button type="button" data-f="Action" aria-pressed="false">Action</button><button type="button" data-f="Strategy" aria-pressed="false">Strategy</button><button type="button" data-f="3D" aria-pressed="false">3D</button></div>
+<input type="search" id="q" placeholder="Search games" aria-label="Search games"><p><a class="cta" href="online.html">Play a friend online</a></p><div class="chips"><button type="button" data-f="All" aria-pressed="true">All</button><button type="button" data-f="Arcade" aria-pressed="false">Arcade</button><button type="button" data-f="Puzzle" aria-pressed="false">Puzzle</button><button type="button" data-f="Action" aria-pressed="false">Action</button><button type="button" data-f="Strategy" aria-pressed="false">Strategy</button><button type="button" data-f="3D" aria-pressed="false">3D</button></div>
 <div class="cabinet-grid"><a href="games/lagosrush/index.html" class="cabinet cabinet-featured" data-cat="3D|Action" data-game="lagosrush">
       <div class="cabinet-marquee">
         <span class="marquee-label">3D · Action</span>
@@ -284,11 +285,11 @@
       </div>
       <div class="cabinet-footer">Full rules · vs CPU</div>
     <span class="play">Play now</span></a></div><p id="none" hidden>No games match. Try another name or choose All.</p></section>
-<section class="band"><h2>Leaderboards</h2><p>See your best scores on this device. Lagos Rush also has its own ranking inside the game.</p><ol id="top"></ol><a class="cta" href="scores/index.html">View scores</a></section>
+<section class="band"><h2>Leaderboards</h2><p>See your best scores on this device. Lagos Rush also has its own ranking inside the game.</p><ol id="top"></ol><a class="cta" href="leaderboards.html">View leaderboards</a></section>
 <section class="band" id="community"><h2>Find your game. Find your people.</h2><p>Share scores and talk games with other players.</p><a class="cta" href="community.html">Join the community</a></section>
 <section class="band" id="about"><h2>About</h2><p>XD-GameHub is a collection of browser games you can install and play on phone or desktop.</p></section>
 </main>
-<footer class="hub-footer"><p>Play. Connect. Enjoy.</p><button id="installBtn" class="install-btn" hidden>Install XD-GameHub</button><p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="mailto:xdgamehub.support@gmail.com">Contact</a></p><p>© 2026 XD-GameHub</p></footer>
+<footer class="hub-footer"><p>Play. Connect. Enjoy.</p><button type="button" class="cta get-app" hidden>Install app</button><p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="mailto:xdgamehub.support@gmail.com">Contact</a></p><p>© 2026 XD-GameHub</p></footer>
 <script src="js/hub.js"></script>
 <script src="js/howto.js" data-button="0"></script>
 <script src="js/update.js"></script>

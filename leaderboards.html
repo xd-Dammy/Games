@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Leaderboards | XD-GameHub</title><meta name="description" content="Top Lagos Rush scores and online Tic-Tac-Toe and Connect 4 winners on XD-GameHub."><link rel="canonical" href="https://xdarcade-one.vercel.app/leaderboards.html"><link rel="icon" href="assets/icon-32.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/hub.css"></head>
+<body><header class="hub-header"><a class="brand" href="index.html">XD-Game<b>Hub</b></a><nav><a href="index.html">Home</a><a href="account.html">Account</a></nav></header>
+<main><section class="band"><h2>Leaderboards</h2><div class="chips"><button type="button" data-u="api/leaderboard">Lagos Rush</button><button type="button" data-u="api/room?top=ttt">Tic-Tac-Toe wins</button><button type="button" data-u="api/room?top=connect4">Connect 4 wins</button></div>
+<p id="msg" role="status"></p><ol id="list" style="margin-left:24px;line-height:2.2"></ol><p>Online wins count when both players are signed in, up to 5 a day between the same two players. <a href="scores/index.html">Your scores on this device</a></p></section></main>
+<script>
+const $=i=>document.getElementById(i),tabs=[...document.querySelectorAll('[data-u]')];let now;
+async function show(b){now=b;tabs.forEach(x=>x.setAttribute('aria-pressed',x===b));$('list').textContent='';$('msg').textContent='Loading…';
+try{const r=await fetch(b.dataset.u);if(!r.ok)throw 0;const top=(await r.json()).top||[];if(now!==b)return;$('msg').textContent=top.length?'':'No results yet.';
+top.forEach(p=>{const li=document.createElement('li'),a=document.createElement('a');a.textContent=p.name;a.href='profile.html?name='+encodeURIComponent(p.name);li.append(a,': '+Number(p.score).toLocaleString());$('list').append(li)})}catch(e){if(now===b)$('msg').textContent='Leaderboard not available. Check your connection.'}}
+tabs.forEach(b=>b.onclick=()=>show(b));show(tabs[0]);
+</script></body></html>

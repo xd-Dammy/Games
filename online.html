@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Play online | XD-GameHub</title><meta name="description" content="Play Tic-Tac-Toe, Connect 4 and Rock Paper Scissors with a friend online."><link rel="icon" href="assets/icon-32.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/hub.css">
+<style>#board{display:grid;gap:6px;max-width:420px;margin:12px 0}#board button{aspect-ratio:1;border-radius:10px;border:1px solid #0066ff66;background:#0B1220;color:#fff;font-size:clamp(1.2rem,7vw,2rem)}</style></head>
+<body><header class="hub-header"><a class="brand" href="index.html">XD-Game<b>Hub</b></a><nav><a href="index.html">Home</a></nav></header>
+<main><section class="band"><h2>Play online</h2>
+<p>Sign in before creating or joining, and your Tic-Tac-Toe and Connect 4 wins count on the <a href="leaderboards.html">leaderboards</a>.</p><div id="lobby"><select class="f" id="game" aria-label="Game"><option value="ttt">Tic-Tac-Toe</option><option value="connect4">Connect 4</option><option value="rps">Rock Paper Scissors</option></select><button class="cta" id="make">Create room</button><p>Or join a friend</p><input class="f" id="code" maxlength="6" placeholder="Room code" aria-label="Room code"><button class="cta" id="join">Join room</button></div>
+<p><a class="cta" href="games/chess/index.html?online=1">Chess online</a><a class="cta" href="games/checkers/index.html?online=1">Checkers online</a></p><p id="msg" role="status"></p><a class="cta" id="wa" target="_blank" rel="noopener" hidden>Invite on WhatsApp</a><div id="board"></div><button class="cta" id="again" hidden>Rematch</button><a class="cta" id="leave" href="online.html" hidden>Leave room</a></section></main>
+<script>
+const $=i=>document.getElementById(i),say=m=>$('msg').textContent=m;let me,busy=false,last='',began;
+$('game').value=new URLSearchParams(location.search).get('game')||'ttt';
+const token=()=>{try{return JSON.parse(localStorage.getItem('lagosrush-acct')).token}catch(e){return''}};
+async function api(data){const r=await fetch('api/room'+(data.action?'':'?'+new URLSearchParams(data)),data.action?{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},body:JSON.stringify(data)}:{});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'No connection. Offline? Play the normal version of the game.');return j}
+async function enter(data){try{me=await api(data);try{sessionStorage.setItem('xd-room',JSON.stringify(me))}catch(e){}$('lobby').hidden=true;$('leave').hidden=false;began=Date.now();poll()}catch(e){say(e.message)}}
+$('make').onclick=()=>enter({action:'create',game:$('game').value});
+$('join').onclick=()=>enter({action:'join',code:$('code').value.trim()});
+async function send(m){if(busy)return;busy=true;try{await api({action:'move',code:me.code,key:me.key,move:m});await update()}catch(e){say(e.message)}busy=false}
+function button(text,on,off){const b=document.createElement('button');b.type='button';b.textContent=text;b.disabled=off;b.onclick=on;$('board').append(b)}
+function winner(cells,w,h,need){for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(const[dx,dy]of[[1,0],[0,1],[1,1],[1,-1]]){const s=cells[y*w+x];if(s===undefined)continue;let k=1;while(k<need){const a=x+dx*k,b=y+dy*k;if(a<0||a>=w||b<0||b>=h||cells[b*w+a]!==s)break;k++}if(k===need)return s}return -1}
+function draw(j){$('board').textContent='';
+$('wa').hidden=j.joined;$('wa').href='https://wa.me/?text='+encodeURIComponent('Play '+$('game').querySelector('[value="'+me.game+'"]').textContent+' with me on XD-GameHub: '+location.origin+location.pathname+'?join='+me.code);
+if(!j.joined)return say('Room code: '+me.code+'. Send it to your friend.');
+$('again').hidden=me.game!=='rps';
+if(me.game==='rps'){const icons=['✊','✋','✌️'],score=[0,0];j.rounds.forEach(([a,b])=>{const d=(a-b+3)%3;if(d)score[d===1?0:1]++});const r=j.rounds[j.rounds.length-1];
+$('board').style.gridTemplateColumns='repeat(3,1fr)';icons.forEach((t,i)=>button(t,()=>send(i),j.waiting));
+return say('You '+score[me.seat]+' : '+score[1-me.seat]+' Friend. '+(j.waiting?'Waiting for your friend…':'Choose.')+(r?' Last round: you '+icons[r[me.seat]]+', friend '+icons[r[1-me.seat]]:''))}
+const c4=me.game==='connect4',w=c4?7:3,h=c4?6:3,cells=Array(w*h);
+j.moves.forEach((m,i)=>{let p=m;if(c4){p=35+m;while(cells[p]!==undefined)p-=7}cells[p]=i%2});
+const won=winner(cells,w,h,c4?4:3),over=won>=0||j.moves.length===w*h,turn=j.moves.length%2===me.seat,marks=c4?['🔴','🟡']:['❌','⭕'];
+$('board').style.gridTemplateColumns='repeat('+w+',1fr)';
+for(let i=0;i<w*h;i++){const col=i%w;button(cells[i]===undefined?'':marks[cells[i]],()=>send(c4?col:i),over||!turn||(c4?cells[col]!==undefined:cells[i]!==undefined))}
+$('again').hidden=!over;say(won>=0?(won===me.seat?'You win! 🎉':'Your friend wins.'):over?'Draw.':(turn?'Your turn ':'Friend’s turn. You are ')+marks[me.seat])}
+async function update(){const j=await api({code:me.code,key:me.key}),now=JSON.stringify(j);if(now!==last){if(last&&JSON.parse(last).round!==j.round)$('again').textContent='Rematch';last=now;began=Date.now();draw(j)}}
+async function poll(){if(Date.now()-began>600000)return say('Paused after 10 minutes. Refresh to rejoin.');if(!document.hidden)await update().catch(e=>say(e.message));setTimeout(poll,2000)}
+$('again').onclick=()=>api({action:'rematch',code:me.code,key:me.key}).then(()=>$('again').textContent='Waiting for friend…').catch(e=>say(e.message));
+$('leave').onclick=()=>sessionStorage.removeItem('xd-room');
+const invite=new URLSearchParams(location.search).get('join');
+if(invite){sessionStorage.removeItem('xd-room');history.replaceState(null,'','online.html');enter({action:'join',code:invite})}
+else try{me=JSON.parse(sessionStorage.getItem('xd-room'));if(me){$('lobby').hidden=true;$('leave').hidden=false;began=Date.now();poll()}}catch(e){}
+</script></body></html>
