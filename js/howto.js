@@ -24,6 +24,8 @@
               'One account for the whole site: sign in with email, Google or phone. High scores follow you, and you get a profile, achievements and a community with likes and comments.',
               'Lagos Rush: new loading screen. In a side street you now turn back yourself: at a turning, go to the right lane and swipe right.',
               'New Privacy Policy and Terms pages.',
+              'New About page: meet the developer.',
+              'Add your own profile picture.',
               'Invite friends to online games on WhatsApp, share your scores, and install XD-GameHub as an app.',
               'New leaderboards: Lagos Rush, plus online Tic-Tac-Toe and Connect 4 wins for signed-in players.'] },
     { date: 'Nov 19, 2026', title: 'Lagos Rush · Pavements and side streets',
