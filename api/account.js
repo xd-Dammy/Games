@@ -38,6 +38,23 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, name, token: await newToken(name) });
     }
     const user = await userFor(req); if (!user) return res.status(401).json({ error: 'Please log in again' });
+    if (act === 'delete') {
+      if (!user) return res.status(401).json({ error: 'Log in first' });
+      const lk = user.toLowerCase(), key = 'lr:u:' + lk, fb = (await redis('HMGET', key, 'fb'))[0];
+      for (const raw of await redis('LRANGE', 'xd:com', 0, 99) || []) {
+        const p = JSON.parse(raw), list = 'xd:cm:' + p.id;
+        if (p.name === user) { await redis('LREM', 'xd:com', 1, raw); await redis('DEL', list, 'xd:like:' + p.id); continue; }
+        await redis('SREM', 'xd:like:' + p.id, user);
+        for (const c of await redis('LRANGE', list, 0, 49) || []) if (JSON.parse(c).name === user) await redis('LREM', list, 1, c);
+      }
+      await redis('ZREM', 'lr:board', 'u:' + lk); await redis('HDEL', 'lr:meta', 'u:' + lk);
+      await redis('ZREM', 'xd:lb:ttt', user); await redis('ZREM', 'xd:lb:connect4', user);
+      await redis('DEL', 'lr:save:' + lk, 'xd:scores:' + lk);
+      await redis('HDEL', key, 'fb', 'av', 'bio', 'pic', 'salt', 'hash');
+      if (fb) await redis('DEL', 'lr:fb:' + fb);
+      await redis('SADD', 'xd:ban', lk);          // ends every session and stops anyone else taking the name
+      return res.status(200).json({ ok: true });
+    }
     const lk = user.toLowerCase();
     if (act === 'load') {
       const raw = await redis('GET', 'lr:save:' + lk), paid = await redis('HGETALL', 'lr:paid:' + lk) || [];

@@ -9,4 +9,5 @@ exports.redis = async (...cmd) => {
 };
 exports.body = req => { try { return typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch (e) { return {}; } };
 exports.bearer = req => (String((req.headers && req.headers.authorization) || '').match(/^Bearer ([a-f0-9]{48})$/) || [])[1];
-exports.userFor = async req => { const t = exports.bearer(req); return t ? await exports.redis('GET', 'lr:tok:' + t) : null; };
+exports.userFor = async req => { const t = exports.bearer(req); const name = t ? await exports.redis('GET', 'lr:tok:' + t) : null;
+  return name && await exports.redis('SISMEMBER', 'xd:ban', name.toLowerCase()) === 1 ? null : name; };   // suspended accounts count as signed out
