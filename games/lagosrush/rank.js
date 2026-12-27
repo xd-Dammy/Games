@@ -10,7 +10,7 @@ const rankEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&l
 
 let rankRun = null;
 function rankStart() {                                                   // ask the server to time this run
-  rankRun = fetch(RANK_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"start"}' }).then(r => r.ok ? r.json() : {}).then(j => j.run).catch(() => null);
+  rankRun = fetch(RANK_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ((readJSON('lagosrush-acct', null) || {}).token || '') }, body: JSON.stringify({ action: 'start', id: rankId }) }).then(r => r.ok ? r.json() : {}).then(j => j.run).catch(() => null);
 }
 function rankLocal() { return readJSON('lagosrush-rank', []); }
 async function rankSubmit(r) {                                                              // called at the end of every run
