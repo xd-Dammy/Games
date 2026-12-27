@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin | XD-GameHub</title><meta name="description" content="Admin on XD-GameHub."><link rel="icon" href="assets/icon-32.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/hub.css"></head>
+<body><header class="hub-header"><a class="brand" href="index.html">XD-Game<b>Hub</b></a><nav><a href="index.html">Home</a><a href="community.html">Community</a><a href="account.html">Account</a></nav></header>
+<main><section class="band"><h2>Admin</h2><p id="msg" role="status"></p><h3>Reports</h3><div id="reports"></div><h3>Players</h3><p id="count"></p><input class="f" id="find" placeholder="Search players" aria-label="Search players"><div id="players"></div><h3>Games on the homepage</h3><div id="games"></div></section></main>
+<script>
+const $=i=>document.getElementById(i),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},acct=get('lagosrush-acct');
+async function api(url,data){const r=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(acct?acct.token:'')},body:data&&JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Not available right now');return j}
+let D,G=[];
+const row=(box,text,label,fn)=>{const d=document.createElement('div');d.className='post';const s=document.createElement('span');s.textContent=text+' ';const b=document.createElement('button');b.textContent=label;b.onclick=()=>fn().then(load).catch(e=>$('msg').textContent=e.message);d.append(s,b);$(box).append(d)};
+function players(){$('players').textContent='';const q=$('find').value.toLowerCase();D.players.filter(n=>n.includes(q)).slice(0,100).forEach(n=>{const off=D.banned.includes(n);row('players',n+(off?' (suspended)':''),off?'Restore':'Suspend',()=>api('api/admin',{action:off?'restore':'suspend',target:n}))})}
+async function load(){try{D=await api('api/admin');$('count').textContent=D.players.length+' registered usernames';players();$('reports').textContent=D.reports.length?'':'No open reports.';
+D.reports.forEach(r=>row('reports',r.name+': '+r.text,'Delete',()=>api('api/comments',r.cid?{action:'uncomment',id:r.id,cid:r.cid}:{action:'delete',id:r.id})));
+if(!G.length)G=[...new DOMParser().parseFromString(await(await fetch('index.html')).text(),'text/html').querySelectorAll('.cabinet')].map(c=>c.dataset.game);
+$('games').textContent='';G.forEach(g=>{const off=D.off.includes(g);row('games',g+(off?' (hidden)':''),off?'Show':'Hide',()=>api('api/admin',{action:off?'on':'off',target:g}))})}catch(e){$('msg').textContent=e.message}}
+$('find').oninput=()=>D&&players();load();
+</script></body></html>
