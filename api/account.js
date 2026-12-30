@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
       }
       await redis('ZREM', 'lr:board', 'u:' + lk); await redis('HDEL', 'lr:meta', 'u:' + lk);
       await redis('ZREM', 'xd:lb:ttt', user); await redis('ZREM', 'xd:lb:connect4', user);
-      await redis('DEL', 'lr:save:' + lk, 'xd:scores:' + lk);
+      await redis('DEL', 'lr:save:' + lk, 'xd:scores:' + lk, 'xd:act:' + lk);
       await redis('HDEL', key, 'fb', 'av', 'bio', 'pic', 'salt', 'hash');
       if (fb) await redis('DEL', 'lr:fb:' + fb);
       await redis('SADD', 'xd:ban', lk);          // ends every session and stops anyone else taking the name

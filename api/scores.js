@@ -17,8 +17,12 @@ module.exports = async (req, res) => {
   try {
     const user = await userFor(req);
     if (!user) return res.status(401).json({ error: 'Log in first' });
-    const id = 'xd:scores:' + user.toLowerCase(), saved = JSON.parse(await redis('GET', id) || '{}');
+    const id = 'xd:scores:' + user.toLowerCase(), saved = JSON.parse(await redis('GET', id) || '{}'), before = { ...saved };
     for (const [k, v] of Object.entries(body(req).scores || {})) if (KEY.test(k) && typeof v === 'string' && v.length <= 500) saved[k] = better(k, saved[k], v);
+    const act = 'xd:act:' + user.toLowerCase();                       // recent record changes, newest first
+    const changed = [...new Set(Object.keys(saved).filter(k => saved[k] !== before[k] && /[1-9]/.test(saved[k])).map(k => k.split('-')[0]))];
+    for (const game of changed.slice(0, 10)) await redis('LPUSH', act, JSON.stringify({ game, t: Date.now() }));
+    if (changed.length) await redis('LTRIM', act, 0, 9);
     await redis('SET', id, JSON.stringify(saved));
     return res.status(200).json({ scores: saved });
   } catch (e) { return res.status(500).json({ error: 'Server error' }); }
