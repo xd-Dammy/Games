@@ -1,10 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Player profile | XD-GameHub</title><meta name="description" content="Player profile on XD-GameHub."><link rel="icon" href="assets/icon-32.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/hub.css"></head>
 <body><header class="hub-header"><a class="brand" href="index.html">XD-Game<b>Hub</b></a><nav><a href="index.html">Home</a><a href="community.html">Community</a><a href="account.html">Account</a></nav></header>
-<main><section class="band"><h2 id="who">Player</h2><p id="bio"></p><button class="cta" id="clear" hidden>Clear bio and picture (moderator)</button><p id="msg" role="status"></p></section></main>
+<main><section class="band"><h2 id="who">Player</h2><p id="bio"></p><div id="stats"></div><button class="cta" id="clear" hidden>Clear bio and picture (moderator)</button><p id="msg" role="status"></p></section></main>
 <script>
 const $=i=>document.getElementById(i),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},acct=get('lagosrush-acct');
 async function api(url,data){const r=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(acct?acct.token:'')},body:data&&JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Not available right now');return j}
 const name=new URLSearchParams(location.search).get('name')||(acct&&acct.name)||'';
-api('api/profile?name='+encodeURIComponent(name)).then(p=>{$('who').textContent=p.avatar+' '+p.name;$('bio').textContent=p.bio||'No bio yet.';if(p.pic){const i=new Image(96,96);i.src=p.pic;i.alt='';i.style.borderRadius='50%';$('who').before(i)}$('clear').hidden=!p.admin||p.own;$('clear').onclick=()=>api('api/profile',{name:p.name}).then(()=>location.reload())}).catch(e=>$('msg').textContent=e.message);
+api('api/profile?name='+encodeURIComponent(name)).then(p=>{$('who').textContent=p.avatar+' '+p.name;$('bio').textContent=p.bio||'No bio yet.';if(p.pic){const i=new Image(96,96);i.src=p.pic;i.alt='';i.style.borderRadius='50%';$('who').before(i)}$('clear').hidden=!p.admin||p.own;
+const add=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;$('stats').append(e)},s=p.stats,label=k=>k.replace(/-/g,' ');
+add('h3','Level '+s.level);const bar=document.createElement('progress');bar.max=s.next;bar.value=s.xp;bar.style.width='100%';$('stats').append(bar);add('p',s.xp+' of '+s.next+' XP');
+add('p','Games played: '+s.games+' · Online wins: '+s.wins+' · Lagos Rush best: '+s.lagos.toLocaleString());
+add('h3','Badges');add('p',p.badges.length?p.badges.map(b=>'🏆 '+b).join('  '):'No badges yet.');
+add('h3','Game records');if(!p.records.length)add('p','No records yet.');p.records.forEach(r=>add('p',label(r.key)+': '+r.text));
+add('h3','Recent activity');if(!p.recent.length)add('p','Nothing yet.');p.recent.forEach(a=>add('p','New '+a.game+' record, '+new Date(a.t).toLocaleDateString()));$('clear').onclick=()=>api('api/profile',{name:p.name}).then(()=>location.reload())}).catch(e=>$('msg').textContent=e.message);
 </script></body></html>
