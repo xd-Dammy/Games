@@ -75,6 +75,7 @@ const rint = n => Math.floor(Math.random() * n);
 // ---------- zones: street → Third Mainland Bridge → street (repeats every 4 km) ----------
 const ZONE_CYCLE = 7600, BRIDGE_FROM = 1300, BRIDGE_TO = 2100, RAMP_LEN = 42;
 function zoneAt(z) {
+  if (inStreet && z > inStreet.start - 60) return 'street';   // a side street never turns into the bridge
   const m = ((z % ZONE_CYCLE) + ZONE_CYCLE) % ZONE_CYCLE;
   if (m >= BRIDGE_FROM && m < BRIDGE_TO) return 'bridge';
   if (m >= BRIDGE_FROM - RAMP_LEN && m < BRIDGE_FROM) return 'ramp';
@@ -368,9 +369,9 @@ function startBoost(kind) {                                      // the okada li
 }
 function changeLane(d) {
   if (mode !== 'play' || turnAnim) return;
-  if (P.route === 0 && P.lane === -1 && d < 0) { const j = nextJunction(14); if (j >= 0 && !inStreet) { startTurn(j); return; } }          // on the pavement at a junction: swipe left to turn into the side street
+  if (P.route === 0 && P.lane === 0 && d < 0) { const j = nextJunction(22); if (j >= 0 && !inStreet) { startTurn(j); return; } }          // on the pavement at a junction: swipe left to turn into the side street
   if (inStreet && !turnAnim && P.lane === 2 && d > 0 && backAt(P.z)) { turnAnim = { t: 0, action: 'exit', swapped: false }; sfx.lane(); return; }   // swipe right at the edge to leave
-  const lo = P.route === 0 && pavAllowed(P.z + 5) ? -1 : 0, n = clamp(P.lane + d, lo, 2);
+  const lo = 0, n = clamp(P.lane + d, lo, 2);
   if (n !== P.lane) { P.lane = n; sfx.lane(); if (n === -1 && !pavSeen) { pavSeen = true; toast('PAVEMENT! 🚶 No traffic, but watch the people and poles', 'good'); } }
 }
 let jumpBuf = 0;
@@ -426,6 +427,7 @@ function step(dt) {
   if (inStreet) { while (nextRow < P.z + 135) { const gap = Math.max(18, speed * 0.8) + Math.random() * 5; spawnStreetRow(nextRow); nextRow += gap; } if (P.z >= inStreet.end && !turnAnim) turnAnim = { t: 0, action: 'exit', swapped: false }; }
   else while (nextRow < P.z + 135) { const gap = rowGap(); const jz = junctionRowZ(nextRow, gap); if (jz !== null) nextRow = jz; spawnRow(nextRow); spawnRowB(nextRow); if (jz !== null) addTurners(nextRow); nextRow += gap; }
   while (pavNext < P.z + 130) { spawnPavement(pavNext); pavNext += 13 + Math.random() * 9; }
+  { const c = document.querySelector('canvas'), dim = turnAnim ? Math.sin(Math.PI * clamp(turnAnim.t / 0.95, 0, 1)) : 0; c.style.filter = dim > 0.01 ? `brightness(${1 - 0.65 * dim})` : ''; }
   if (turnAnim) { turnAnim.t += dt; if (!turnAnim.swapped && turnAnim.t >= 0.45) { turnAnim.swapped = true; if (turnAnim.action === 'enter') enterStreet(turnAnim.i); else exitStreet(); } if (turnAnim.t >= 0.95) turnAnim = null; }
   for (const o of obstacles) {
     if (o.dead) continue;
@@ -532,7 +534,7 @@ function updateHud(force) {
   else mc.hidden = true;
   const L = zoneAt(P.z + 20) === 'bridge' ? { n: 'Third Mainland Bridge' } : lgaAt(P.z + 20), lt = '📍 ' + L.n + (inStreet ? ' · ' + inStreet.name : '');
   if ($('lgaChip').textContent !== lt) $('lgaChip').textContent = lt;
-  { const j = turnAnim ? -1 : nextJunction(70), tc = $('turnChip'), msg = inStreet && !turnAnim && (backAt(P.z) || backAt(P.z + 50)) ? 'Turning back ahead: go right, then SWIPE RIGHT ▶' : j < 0 ? '' : P.lane === -1 ? '◀ SWIPE LEFT to turn into ' + streetName(j) : '◀ Side street ahead: get on the pavement, then swipe left';
+  { const j = turnAnim ? -1 : nextJunction(70), tc = $('turnChip'), msg = inStreet && !turnAnim && (backAt(P.z) || backAt(P.z + 50)) ? 'Turning back ahead: go right, then SWIPE RIGHT ▶' : j < 0 ? '' : P.lane === 0 ? '◀ SWIPE LEFT to turn into ' + streetName(j) : '◀ Side street ahead: move to the left lane, then swipe left';
     if (tc.dataset.m !== msg) { tc.dataset.m = msg; tc.textContent = msg; tc.hidden = !msg; } }
   if ($('hintN').textContent !== String(wallet.hints)) $('hintN').textContent = wallet.hints; $('hintBtn').classList.toggle('on', hintT > 0);
   const pw = [];
@@ -675,8 +677,8 @@ function drawSpeedLines() {
 function render() {
   g.save();
   if (turnAnim) {                                                              // the world swings away (a left turn) and the new street swings in
-    const t = turnAnim.t, ox = (t < 0.45 ? sE(t / 0.45) : -(1 - sE(clamp((t - 0.45) / 0.5, 0, 1)))) * V.W * (turnAnim.action === 'enter' ? 1 : -1);
-    g.fillStyle = '#120a1c'; g.fillRect(0, 0, V.W, V.H); g.translate(ox, 0);
+    const k = Math.sin(Math.PI * clamp(turnAnim.t / 0.95, 0, 1)), dir = turnAnim.action === 'enter' ? 1 : -1;
+    g.translate(V.W / 2 + dir * k * V.W * 0.16, V.H / 2); g.scale(1 + k * 0.36, 1 + k * 0.36); g.translate(-V.W / 2, -V.H / 2);
   }
   if (shake > 0) g.translate((Math.random() - 0.5) * shake * 26, (Math.random() - 0.5) * shake * 26);
   drawSky(); drawGround(); drawHint();

@@ -356,7 +356,17 @@ function drawCarRear(o) {                                                       
   if (r) { onRect(g, r, 0.04, 0.2, 0.2, 0.5, [225, 40, 40]); onRect(g, r, 0.8, 0.2, 0.96, 0.5, [225, 40, 40]); onRect(g, r, 0.38, 0.45, 0.62, 0.72, [245, 245, 240]); textOnRect(g, r, 'LAGOS', 0.5, 0.58, 0.18, [20, 20, 25]); }
   for (const wx of [-0.95, 0.95]) { box(g, ox + wx, 0, bz + 0.5, 0.22, 0.5, 0.6, [22, 22, 26]); box(g, ox + wx, 0, bz + 3.3, 0.22, 0.5, 0.6, [22, 22, 26]); }
 }
+// Kenney (CC0) models pre-rendered to small sprite sheets; the old shapes are used until an image has loaded
+const SPR = {}; for (const n of ['walker0', 'walker1', 'goat', 'dog']) { SPR[n] = new Image(); SPR[n].src = '../../assets/' + n + '.png'; }
+function sprite(name, col, row, cols, rows, x, z, tall) {
+  const img = SPR[name], zr = z - V.camZ;
+  if (!img.naturalWidth || zr < V.near) return false;
+  const h = SY(0, zr) - SY(tall, zr), cw = img.naturalWidth / cols, ch = img.naturalHeight / rows, w = h * cw / ch;
+  g.drawImage(img, col * cw, row * ch, cw, ch, SX(x, zr) - w / 2, SY(0, zr) - h, w, h); return true;
+}
 function drawGoat(o) {
+  const dog = o.seed < 0.35;
+  if (sprite(dog ? 'dog' : 'goat', Math.floor(T * 2 + o.seed * 9) % 2, 0, 2, 1, o.x + Math.sin(T * 1.3 + o.seed * 9) * 0.25, o.z + 0.4, 1.25)) return;
   const ox = o.x + Math.sin(T * 1.3 + o.seed * 9) * 0.25, bz = o.z, hide = o.seed > 0.5 ? [235, 230, 220] : [150, 110, 80];
   for (const lx of [-0.18, 0.18]) for (const lz of [0.15, 0.9]) box(g, ox + lx, 0, bz + lz, 0.1, 0.4, 0.1, [70, 55, 45]);
   box(g, ox, 0.4, bz + 0.1, 0.5, 0.42, 0.95, hide);
@@ -365,6 +375,7 @@ function drawGoat(o) {
 }
 function drawWalker(o) {                                                                        // a person on the pavement, walking
   if (o.z - V.camZ > 90) return;
+  if (sprite('walker' + (Math.floor(o.seed * 17) % 2), Math.floor(T * 7 + o.seed * 9) % 4, o.vz < 0 ? 0 : 1, 4, 2, o.x, o.z + 0.25, 1.9)) return;
   person(o.x, 0, o.z + 0.25, { walk: T * 6.2 + o.seed * 9, front: o.vz < 0, shirt: SHIRTS[Math.floor(o.seed * 7)], pants: PANTS[Math.floor(o.seed * 4)], skin: SKINS[Math.floor(o.seed * 5)] });
 }
 function drawStallObs(o) {                                                                      // a hawker's table with goods and an umbrella
@@ -673,7 +684,7 @@ function bayScene(i, side, items) {
     const sd = rnd(i, 91 + side), bus = { type: 'danfo', x: side * 6.5, z: z0 + 2, w: 2.0, h: 2.8, d: 5.2, seed: sd, slogan: SLOGANS[Math.floor(sd * SLOGANS.length)], vz: 0, y: 0 }, text = CALLS[Math.floor(rnd(i, 92) * CALLS.length)];
     items.push({ z: bus.z + 2.6, fn: () => {
       drawDanfo(bus);
-      for (let q = 0; q < 3; q++) person(side * 5.2 - side * (q % 2) * 0.35, 0, bus.z + 1.2 + q * 1.1, { shirt: SHIRTS[Math.floor(rnd(i, 95 + q) * 7)], pants: PANTS[Math.floor(rnd(i, 98 + q) * 4)], skin: SKINS[Math.floor(rnd(i, 101 + q) * 5)] });   // people queueing at the door
+      for (let q = 0; q < 3; q++) if (!sprite('walker' + (q % 2), 0, 0, 4, 2, side * 5.2 - side * (q % 2) * 0.35, bus.z + 1.2 + q * 1.1, 1.85)) person(side * 5.2 - side * (q % 2) * 0.35, 0, bus.z + 1.2 + q * 1.1, { shirt: SHIRTS[Math.floor(rnd(i, 95 + q) * 7)], pants: PANTS[Math.floor(rnd(i, 98 + q) * 4)], skin: SKINS[Math.floor(rnd(i, 101 + q) * 5)] });   // people queueing at the door
       callBubble(bus.x - 0.45, 2.55, bus.z - 0.3, text);
     } });
   }
@@ -713,7 +724,7 @@ function bridgeSegment(i, side, items) {
     } });
   }
   // the gantry sign at the start of the bridge
-  if (side < 0 && m >= BRIDGE_FROM && m < BRIDGE_FROM + SEG) items.push({ z: z + 2, fn: () => bridgeGantry(z + 2) });
+  if (!inStreet && side < 0 && m >= BRIDGE_FROM && m < BRIDGE_FROM + SEG) items.push({ z: z + 2, fn: () => bridgeGantry(z + 2) });
   // wooden canoes on the lagoon and low green mangrove islands in the distance (drawn at water level, far below the deck)
   if (r(1) < 0.4) {
     const bx = side * ((side > 0 ? 52 : 18) + r(2) * 70), bz = z + r(3) * SEG;     // the right side is 16 m further out: the second carriageway is in the way
@@ -741,7 +752,7 @@ function buildingSegment(i, side, items) {
     const wx = side * (side < 0 ? 7.0 + r(12 + k) * 1.0 : 5.2 + r(12 + k) * 2.6), bz = z + SEG / 2 + (r(15 + k) - 0.5) * SEG * 0.6, sk = SKINS[Math.floor(r(30 + k) * 5)];
     const amp = 4 + r(40 + k) * 4, sp = 0.32 + r(41 + k) * 0.3, ph = r(42 + k) * 6.28, shirt = SHIRTS[Math.floor(r(33 + k) * 7)], pants = PANTS[Math.floor(r(36 + k) * 4)];
     const wzNow = () => bz + Math.sin(T * sp + ph) * amp;                                               // strolls along the pavement and turns round at each end
-    items.push({ z: bz, fn: () => { const a = T * sp + ph, wz = wzNow(), toward = Math.cos(a) < 0; person(wx + Math.sin(T * 0.8 + ph) * 0.15, 0, wz, { shirt, pants, skin: sk, walk: T * 6.2 * (0.7 + sp) + ph, front: toward }); } });
+    items.push({ z: bz, fn: () => { const a = T * sp + ph, wz = wzNow(), toward = Math.cos(a) < 0; if (sprite('walker' + (Math.floor(ph * 13) & 1), Math.floor(T * 7 + ph * 3) % 4, toward ? 0 : 1, 4, 2, wx + Math.sin(T * 0.8 + ph) * 0.15, wz, 1.85)) return; person(wx + Math.sin(T * 0.8 + ph) * 0.15, 0, wz, { shirt, pants, skin: sk, walk: T * 6.2 * (0.7 + sp) + ph, front: toward }); } });
   }
   // market stall with a coloured umbrella
   if (r(20) < (lk === 'market' ? 0.75 : 0.32) && bay !== side) {
