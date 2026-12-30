@@ -25,6 +25,9 @@
               'Lagos Rush: new loading screen. In a side street you now turn back yourself: at a turning, go to the right lane and swipe right.',
               'New Privacy Policy and Terms pages.',
               'New About page: meet the developer.',
+              'Profiles now show your level, XP, badges, game records and recent activity.',
+              'Lagos Rush: new 3D-style passers-by and street animals (art by Kenney).',
+              'Lagos Rush: runners stay off the passers-by pavement. To enter a side street, swipe left from the left lane at a junction. Turns are smoother.',
               'Add your own profile picture.',
               'Invite friends to online games on WhatsApp, share your scores, and install XD-GameHub as an app.',
               'New leaderboards: Lagos Rush, plus online Tic-Tac-Toe and Connect 4 wins for signed-in players.'] },
@@ -96,11 +99,11 @@
         '⌨️ ← → or A D to change lane · ↑ / W / Space to jump · ↓ / S to slide',
         '🚶 Swipe left from the left lane to run on the PAVEMENT. Swipe right to come back to the road.',
         '💡 Tap the hint button (or press H) to light up the safest lane for 7 seconds' ] },
-      { h: 'The pavement and side streets', li: [
-        'The pavement has no traffic, but you run a bit slower and meet walking people (they slow you down), hawkers\' tables (jump them), open gutters (jump them), and poles and kiosks (step off the pavement, back onto the road).',
-        'The pavement disappears at bus stops and on the bridge. You will be moved back to the road.',
-        'At a junction a yellow sign says SWIPE LEFT. Be on the pavement, then swipe left to turn into the side street.',
-        'Side street: narrow, with parked cars, keke coming at you, goats and many potholes, but lots of coins and a 💎. Reach the end for +150.' ] },
+      { h: 'Side streets', li: [
+        'Runners stay on the road, not on the passers-by pavement.',
+        'At a junction, move to the left lane and swipe left to turn into the side street.',
+        'Side street: narrow, with parked cars, keke, goats and potholes, but lots of coins and a 💎.',
+        'To go back, move to the right lane at a turning and swipe right. You are never carried back automatically.' ] },
       { h: 'The road: two ways', li: [
         'You run on the carriageway where vehicles come TOWARDS you, so everything arrives fast.',
         'On the other side of the median, traffic goes the same way as you, and is slower. That is the safe road.',
