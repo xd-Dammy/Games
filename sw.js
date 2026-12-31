@@ -1,5 +1,5 @@
 // Change this number on every release. ANY change to this file makes phones download the new version.
-const CACHE_NAME = 'xd-gamehub-v33-kenney';
+const CACHE_NAME = 'xd-gamehub-v34-chars';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   './assets/walker1.png',
   './assets/goat.png',
   './assets/dog.png',
+  './assets/cars.png',
   './about.html',
   './js/share.js',
   './leaderboards.html',
