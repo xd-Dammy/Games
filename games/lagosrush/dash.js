@@ -175,3 +175,25 @@ function onShopClick(e) {
   } else return;
   renderShop();
 }
+
+// All characters on their own screen; choosing one returns to the menu, where locked ones can be unlocked as before
+document.addEventListener('DOMContentLoaded', function () {
+  const menu = $('menu'), page = document.createElement('div'), open = document.createElement('button');
+  const css = document.createElement('style');
+  css.textContent = '#outfits,#prevChar,#nextChar{display:none!important}#charPage{position:fixed;inset:0;z-index:60;background:#020617;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 14px 24px;color:#fff;text-align:center}#charPage[hidden]{display:none}#charPage .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:640px;margin:14px auto}#charPage .card,#charsBtn,#charBack{background:#0B1220;border:1px solid #00B4FF66;border-radius:14px;color:#fff;font-weight:700;padding:10px}#charPage .sel{border:2px solid #0066FF}#charPage canvas{width:100%;height:170px;display:block}#charsBtn{margin:6px auto;display:block}';
+  document.head.append(css);
+  open.type = 'button'; open.id = 'charsBtn'; open.textContent = '👥 All characters'; $('heroRole').after(open);
+  page.id = 'charPage'; page.hidden = true; document.body.append(page);
+  open.addEventListener('click', () => {
+    page.innerHTML = '<button type="button" id="charBack">← Back</button><h2>Characters</h2><div class="grid"></div>'; page.hidden = false;
+    page.querySelector('#charBack').onclick = () => { page.hidden = true; };
+    OUTFITS.forEach((c, i) => {
+      const b = document.createElement('button'), cv = document.createElement('canvas'), own = unlocked.includes(i);
+      b.type = 'button'; b.className = 'card' + (i === viewIdx ? ' sel' : ''); b.append(cv, (own ? '' : '🔒 ') + c.name);
+      b.onclick = () => { page.hidden = true; setView(i); }; page.querySelector('.grid').append(b);
+      cv.width = cv.clientWidth * 2; cv.height = cv.clientHeight * 2;
+      const x = cv.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); if (!own) x.filter = 'brightness(.55)';
+      withCam(x, cv.clientWidth, cv.clientHeight, () => drawFrontFigure(c, 1));
+    });
+  });
+});

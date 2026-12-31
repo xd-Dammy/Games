@@ -349,6 +349,7 @@ function drawKekeFront(o) {                                                     
   }
 }
 function drawCarRear(o) {                                                                       // a parked car, seen from behind
+  if (sprite('cars', Math.floor(o.seed * 5) % 5, 0, 5, 1, o.x, o.z + 0.3, 2.1)) return;
   const ox = o.x, bz = o.z, cols = [[235, 235, 238], [60, 110, 190], [200, 60, 55], [70, 70, 78], [210, 170, 60]], c = cols[Math.floor(o.seed * cols.length)];
   box(g, ox, 0.25, bz + 3.2, 1.9, 0.5, 0.2, [25, 25, 28]);
   box(g, ox, 0.3, bz, 2.0, 0.85, 4.4, c); box(g, ox, 1.1, bz + 0.9, 1.7, 0.6, 2.4, shade(c, 0.9));
@@ -357,7 +358,7 @@ function drawCarRear(o) {                                                       
   for (const wx of [-0.95, 0.95]) { box(g, ox + wx, 0, bz + 0.5, 0.22, 0.5, 0.6, [22, 22, 26]); box(g, ox + wx, 0, bz + 3.3, 0.22, 0.5, 0.6, [22, 22, 26]); }
 }
 // Kenney (CC0) models pre-rendered to small sprite sheets; the old shapes are used until an image has loaded
-const SPR = {}; for (const n of ['walker0', 'walker1', 'goat', 'dog']) { SPR[n] = new Image(); SPR[n].src = '../../assets/' + n + '.png'; }
+const SPR = {}; for (const n of ['walker0', 'walker1', 'goat', 'dog', 'cars']) { SPR[n] = new Image(); SPR[n].src = '../../assets/' + n + '.png'; }
 function sprite(name, col, row, cols, rows, x, z, tall) {
   const img = SPR[name], zr = z - V.camZ;
   if (!img.naturalWidth || zr < V.near) return false;
