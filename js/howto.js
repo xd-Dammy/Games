@@ -27,6 +27,7 @@
               'New About page: meet the developer.',
               'Profiles now show your level, XP, badges, game records and recent activity.',
               'Lagos Rush: new 3D-style passers-by and street animals (art by Kenney).',
+              'Lagos Rush: characters now have their own screen, and parked cars have a new look.',
               'Lagos Rush: runners stay off the passers-by pavement. To enter a side street, swipe left from the left lane at a junction. Turns are smoother.',
               'Add your own profile picture.',
               'Invite friends to online games on WhatsApp, share your scores, and install XD-GameHub as an app.',
